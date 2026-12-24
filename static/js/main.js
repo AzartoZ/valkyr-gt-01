@@ -8,25 +8,25 @@ import { initStudioInquiryForm, studioConfigState, updateConfigSummaryUI } from 
 
 const LIGHTBOX_ITEMS = [
   {
-    src: '/static/media/detail-01-wheel-brakes.webp',
+    src: './static/media/detail-01-wheel-brakes.webp',
     alt: 'Kovana felna, guma i karbon-keramička kočnica',
     title: 'Kovane felne, gume i karbon-keramičke kočnice',
     text: 'Tamno siva višestruko kraka kovana felna smanjuje neovešanu masu za 14,2 kg. Šestoklipna bronzana čeljust hvata perforirani karbon-keramički disk od 420 mm.'
   },
   {
-    src: '/static/media/detail-02-v8-engine.webp',
+    src: './static/media/detail-02-v8-engine.webp',
     alt: '4.0L Twin-Turbo V8 motorni prostor',
     title: '4.0L Twin-Turbo V8 motorni prostor',
     text: 'Karbonski usis, ručno vareni titanijumski vodovi i aluminijumske glave cilindara čine srce pogonskog sklopa od ukupno 920 KS.'
   },
   {
-    src: '/static/media/detail-03-matrix-laser.webp',
+    src: './static/media/detail-03-matrix-laser.webp',
     alt: 'Prednji Matrix LED laserski far',
     title: 'Matrix LED laserska prednja svetla',
     text: 'Dnevni LED potpis u obliku sečiva i 84 adaptivna Matrix piksela obezbeđuju precizno osvetljenje krivina bez zaslepljivanja drugih vozača.'
   },
   {
-    src: '/static/media/detail-04-rear-oled-diffuser.webp',
+    src: './static/media/detail-04-rear-oled-diffuser.webp',
     alt: 'Zadnja LED svetlosna traka i karbonski difuzor',
     title: 'Zadnja LED traka i karbonski difuzor',
     text: 'Neprekidna crvena LED traka širine 1,72 m dominira zadnjim krajem iznad dubokog difuzora i dva visoko postavljena titanijumska završetka izduva.'

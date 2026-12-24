@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VALKYR GT-01 — 3D WebGL Studio &amp; Tehnička Studija 2026</title>
+  <meta name="description" content="Interaktivna 360° 3D WebGL studija i tehnička dokumentacija koncepta hiperautomobila VALKYR GT-01: 920 KS 4.0L Twin-Turbo V8 hibrid, 0–100 km/h za 2,4 s." />
+  <link rel="canonical" href="https://valkyr-studio.rs/" />
+  <link rel="icon" type="image/svg+xml" href="./static/favicon.svg" />
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="VALKYR GT-01 Studio" />
+  <meta property="og:title" content="VALKYR GT-01 — 3D Studio &amp; Tehnička Studija" />
+  <meta property="og:description" content="Skulptura od karbona i tamnog titanijuma u interaktivnom 3D WebGL studiju. 920 KS, 2.4 s do 100 km/h, 840 kg aktivnog potiska." />
+  <meta property="og:url" content="https://valkyr-studio.rs/" />
+  <meta property="og:image" content="https://valkyr-studio.rs/static/media/og-image.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VALKYR GT-01 — 3D Studio &amp; Tehnička Studija" />
+  <meta name="twitter:description" content="Interaktivni 3D WebGL konfigurator, noćna 3D vožnja i tehnička studija koncepta VALKYR GT-01." />
+  <meta name="twitter:image" content="https://valkyr-studio.rs/static/media/og-image.webp" />
+
+  <!-- Google Fonts with latin-ext support for Serbian diacritics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./static/css/tokens.css" />
+  <link rel="stylesheet" href="./static/css/styles.css" />
+
+  <!-- Schema.org Car / CreativeWork JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Car",
+    "name": "VALKYR GT-01",
+    "brand": {
+      "@type": "Brand",
+      "name": "VALKYR"
+    },
+    "modelDate": "2026",
+    "bodyType": "Concept Hypercar",
+    "fuelType": "Hybrid (4.0L Twin-Turbo V8 + Axial E-Motor)",
+    "vehicleTransmission": "8-stepeni DCT",
+    "driveWheelConfiguration": "AWD",
+    "image": "https://valkyr-studio.rs/static/media/og-image.webp",
+    "description": "Koncept hiperautomobil od kovanog karbona i tamnog titanijuma (920 KS, 980 Nm, 0–100 km/h za 2.4 s, maksimalna brzina 356 km/h)."
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Preskočite na glavni sadržaj</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- FIXED TOPBAR -->
+  <header class="topbar">
+    <a href="#top" class="brand" aria-label="VALKYR GT-01 Studio Početna">
+      <span class="brand-name">VALKYR</span>
+      <span class="brand-sub">GT-01 Studio</span>
+    </a>
+    <nav aria-label="Glavna navigacija">
+      <ul class="nav-links">
+        <li><a href="#poglavlja">3D Studija</a></li>
+        <li><a href="#detalji">Detalji</a></li>
+        <li><a href="#rezimi">Režimi</a></li>
+        <li><a href="#specifikacije">Specifikacije</a></li>
+        <li><a href="#simulator">Simulator</a></li>
+        <li><a href="#recenzije">Recenzije</a></li>
+        <li><a href="#upit">Studio Upit</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn-kreni" id="startCinemaBtn" type="button">▶ Kreni</button>
+      <button class="nav-pill" id="freeOrbitBtn" type="button">360° Reset</button>
+      <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Otvorite navigacioni meni" aria-expanded="false" aria-controls="mobileDrawer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav id="mobileDrawer" class="mobile-drawer" aria-label="Mobilna navigacija">
+    <a href="#poglavlja">3D Studija</a>
+    <a href="#detalji">Makro detalji</a>
+    <a href="#rezimi">Režimi vožnje</a>
+    <a href="#specifikacije">Tehničke specifikacije</a>
+    <a href="#simulator">Simulator &amp; V8 Zvuk</a>
+    <a href="#recenzije">Recenzije koncepta</a>
+    <a href="#upit">Zatraži prezentaciju / Upit</a>
+  </nav>
+
+  <main id="main-content">
+    <div id="top"></div>
+    <!-- STICKY 3D WEBGL STUDIO + SCROLL CHAPTERS -->
+    <section class="showcase-wrapper" id="showcaseWrapper" aria-label="Interaktivni 3D WebGL Studio">
+      <div class="sticky-stage" id="stickyStage">
+        <div class="stage-watermark" aria-hidden="true"><span>VALKYR</span></div>
+        <canvas id="car-canvas" aria-label="Interaktivni 3D model hiperautomobila Valkyr GT-01"></canvas>
+        <div id="webglFallback" class="webgl-fallback" hidden>
+          <img src="./static/media/detail-04-rear-oled-diffuser.webp" alt="VALKYR GT-01 studijski prikaz" width="1152" height="864" />
+        </div>
+
+        <div class="callout-layer" id="calloutLayer" aria-hidden="true">
+          <svg id="calloutSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <div class="spec-pin" id="pin-0"></div>
+          <div class="spec-pin" id="pin-1"></div>
+          <div class="spec-pin" id="pin-2"></div>
+        </div>
+
+        <!-- Hero Overlay Headline (Immediately Visible, Zero LCP Block) -->
+        <div class="hero-hud" id="heroHud">
+          <div>
+            <div class="hero-eyebrow">Koncept Hiperautomobil · 2026</div>
+            <h1 class="hero-title">VALKYR GT-01</h1>
+            <p class="hero-subtitle">Skulptura od karbona i tamnog titanijuma u svetlom studiju.</p>
+          </div>
+          <div class="hero-stats-mini">
+            <div>
+              <div class="mini-stat-val">920 KS</div>
+              <div class="mini-stat-lbl">Hibridni V8</div>
+            </div>
+            <div>
+              <div class="mini-stat-val">2.4 s</div>
+              <div class="mini-stat-lbl">0–100 km/h</div>
+            </div>
+            <div>
+              <div class="mini-stat-val">356 km/h</div>
+              <div class="mini-stat-lbl">Maks. brzina</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="drag-hint" id="dragHint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path><path d="M8 9l-3 3 3 3"></path><path d="M16 9l3 3-3 3"></path>
+          </svg>
+          Prevucite za 360° rotaciju · Skrolujte za tehnička poglavlja
+        </div>
+
+        <!-- Redesigned Two-Row Ergonomic 3D Studio Dock (Never Clipped!) -->
+        <div class="studio-dock" role="toolbar" aria-label="Kontrole 3D modela i konfiguratora">
+          <div class="dock-row">
+            <button class="dock-btn active" data-cam="hero" type="button">Pregled</button>
+            <button class="dock-btn" data-cam="aero" type="button">Aero</button>
+            <button class="dock-btn" data-cam="engine" type="button">Motor</button>
+            <button class="dock-btn" data-cam="wheel" type="button">Točak</button>
+            <button class="dock-btn" data-cam="lights" type="button">Svetla</button>
+            <span class="dock-sep" aria-hidden="true"></span>
+            <button class="btn-kreni" id="dockCinemaBtn" type="button" style="min-height:36px;padding:6px 14px;">▶ Kreni</button>
+            <a href="#upit" class="dock-btn" style="font-weight:600;color:var(--accent-bronze-text);text-decoration:none;">Sačuvaj upit ↓</a>
+          </div>
+          <div class="dock-row">
+            <div class="swatch-group" role="group" aria-label="Izbor boje karoserije">
+              <button class="swatch-dot active" data-paint="#2e333c" style="background:#2e333c" title="Grafit tamno siva" aria-label="Grafit tamno siva" type="button"></button>
+              <button class="swatch-dot" data-paint="#5a6370" style="background:#5a6370" title="Titanijum srebrna" aria-label="Titanijum srebrna" type="button"></button>
+              <button class="swatch-dot" data-paint="#181b20" style="background:#181b20" title="Obsidijan crna" aria-label="Obsidijan crna" type="button"></button>
+              <button class="swatch-dot" data-paint="#1e3454" style="background:#1e3454" title="Ponoćno plava" aria-label="Ponoćno plava" type="button"></button>
+              <button class="swatch-dot" data-paint="#203d34" style="background:#203d34" title="Smaragdno zelena" aria-label="Smaragdno zelena" type="button"></button>
+              <button class="swatch-dot" data-paint="#5c1f29" style="background:#5c1f29" title="Bordo karbon" aria-label="Bordo karbon" type="button"></button>
+              <label class="color-picker-wrap" title="Izaberite proizvoljnu boju" for="customColorPicker">
+                <input type="color" id="customColorPicker" value="#2e333c" aria-label="Proizvoljna boja automobila" />
+              </label>
+            </div>
+            <button class="dock-btn" id="paintFinishBtn" type="button" title="Promenite završni lak">Metalik</button>
+            <span class="dock-sep" aria-hidden="true"></span>
+            <button class="dock-btn active" id="toggleLightsBtn" type="button">Svetla: ON</button>
+            <button class="dock-btn" id="toggleWingBtn" type="button">Krilo: AUTO</button>
+            <button class="dock-btn active" id="toggleSpinBtn" type="button">Rotacija</button>
+            <button class="dock-btn" id="zoomInBtn" type="button" aria-label="Zumiraj prikaz">+</button>
+            <button class="dock-btn" id="zoomOutBtn" type="button" aria-label="Udalji prikaz">−</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 SCROLL-LINKED STORY CHAPTERS -->
+      <div class="scroll-chapters" id="poglavlja">
+        <div class="chapter-step intro-spacer"></div>
+
+        <div class="chapter-step" data-chapter="aero">
+          <div class="chapter-card">
+            <div class="chapter-num">01 / AERODINAMIKA</div>
+            <h2 class="chapter-title">Aktivni karbon i potisak</h2>
+            <p class="chapter-text">Monokok od kovanog karbona i aktivno zadnje krilo stvaraju do 840 kg aerodinamičkog potiska pri 250 km/h, bez narušavanja čiste bočne siluete.</p>
+            <div class="chapter-metrics">
+              <div><div class="metric-val">840 kg</div><div class="metric-lbl">Potisak @ 250 km/h</div></div>
+              <div><div class="metric-val">0.26 Cd</div><div class="metric-lbl">Koeficijent otpora</div></div>
+            </div>
+          </div>
+          <div class="chapter-side-stack">
+            <div class="side-photo-card" data-lightbox="3" tabindex="0" role="button" aria-label="Uvećaj prikaz difuzora i zadnjeg kraja">
+              <img src="./static/media/detail-04-rear-oled-diffuser.webp" alt="Karbonski difuzor i zadnja LED traka" width="1152" height="864" loading="lazy" decoding="async" />
+              <div class="side-photo-cap"><span>Difuzor &amp; Aero</span><span>Uvećaj ↗</span></div>
+            </div>
+            <div class="side-review-card">
+              <div class="side-stars" aria-hidden="true">★★★★★</div>
+              <p class="side-quote">„Na brzim krivinama automobil se doslovno lepi za podlogu bez nepotrebnog zadnjeg krila.“</p>
+              <div class="side-author">Apex Review · Koncept test</div>
+            </div>
+            <button class="side-action-btn" id="chAeroWingBtn" type="button">Testiraj aktivno krilo</button>
+          </div>
+        </div>
+
+        <div class="chapter-step is-right" data-chapter="engine">
+          <div class="chapter-card">
+            <div class="chapter-num">02 / MOTOR &amp; POGON</div>
+            <h2 class="chapter-title">4.0L Twin-Turbo V8 Hibrid</h2>
+            <p class="chapter-text">Srednje smešteni V8 motor sa ravnom radilicom radi zajedno sa prednjim aksijalnim e-motorom. Izduvni sistem od brušenog titanijuma isporučuje trenutni odziv do 8.800 o/min.</p>
+            <div class="chapter-metrics">
+              <div><div class="metric-val">920 KS</div><div class="metric-lbl">Ukupna snaga</div></div>
+              <div><div class="metric-val">980 Nm</div><div class="metric-lbl">Obrtni moment</div></div>
+            </div>
+          </div>
+          <div class="chapter-side-stack">
+            <div class="side-photo-card" data-lightbox="1" tabindex="0" role="button" aria-label="Uvećaj prikaz V8 Twin-Turbo motora">
+              <img src="./static/media/detail-02-v8-engine.webp" alt="4.0L Twin-Turbo V8 motorni prostor" width="1152" height="864" loading="lazy" decoding="async" />
+              <div class="side-photo-cap"><span>V8 Twin-Turbo</span><span>Uvećaj ↗</span></div>
+            </div>
+            <div class="side-review-card">
+              <div class="side-stars" aria-hidden="true">★★★★★</div>
+              <p class="side-quote">„Prelaz između električnog momenta i punog V8 urlika na 8.800 obrtaja deluje potpuno bešavno.“</p>
+              <div class="side-author">Nordic Drive · Utisak</div>
+            </div>
+            <button class="side-action-btn" id="chRevBtn" type="button">▶ Kratko turiraj V8</button>
+          </div>
+        </div>
+
+        <div class="chapter-step" data-chapter="wheel">
+          <div class="chapter-card">
+            <div class="chapter-num">03 / GUME &amp; KOČNICE</div>
+            <h2 class="chapter-title">Kovane felne i keramika</h2>
+            <p class="chapter-text">Naplatci od kovanog magnezijuma (20" napred, 21" nazad) obučeni su u namenske semi-slick pneumatike. Karbon-keramički diskovi od 420 mm zaustavljaju vozilo sa 100 km/h za 28,6 metara.</p>
+            <div class="chapter-metrics">
+              <div><div class="metric-val">420 mm</div><div class="metric-lbl">Prednji diskovi</div></div>
+              <div><div class="metric-val">28.6 m</div><div class="metric-lbl">100–0 km/h</div></div>
+            </div>
+          </div>
+          <div class="chapter-side-stack">
+            <div class="side-photo-card" data-lightbox="0" tabindex="0" role="button" aria-label="Uvećaj prikaz kovane felne i kočnice">
+              <img src="./static/media/detail-01-wheel-brakes.webp" alt="Kovana felna i karbon-keramička kočnica" width="1152" height="864" loading="lazy" decoding="async" />
+              <div class="side-photo-cap"><span>Felna &amp; CCM disk</span><span>Uvećaj ↗</span></div>
+            </div>
+            <div class="side-review-card">
+              <div class="side-stars" aria-hidden="true">★★★★★</div>
+              <p class="side-quote">„Pedala kočnice je tvrda i hirurški precizna, bez ikakvog slabljenja ni posle niza kočenja.“</p>
+              <div class="side-author">AutoMagazin · Telemetrija</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chapter-step is-right" data-chapter="lights">
+          <div class="chapter-card">
+            <div class="chapter-num">04 / SVETLOSNI POTPIS</div>
+            <h2 class="chapter-title">Matrix Laser &amp; OLED traka</h2>
+            <p class="chapter-text">Prednji laserski farovi prate ugao upravljača i osvetljavaju do 650 metara ispred vozila. Zadnja neprekidna LED traka od 1,72 m menja intenzitet prema snazi kočenja.</p>
+            <div class="chapter-metrics">
+              <div><div class="metric-val">650 m</div><div class="metric-lbl">Laserski domet</div></div>
+              <div><div class="metric-val">1.72 m</div><div class="metric-lbl">Zadnja LED traka</div></div>
+            </div>
+          </div>
+          <div class="chapter-side-stack">
+            <div class="side-photo-card" data-lightbox="2" tabindex="0" role="button" aria-label="Uvećaj prikaz Matrix Laser fara">
+              <img src="./static/media/detail-03-matrix-laser.webp" alt="Prednji Matrix LED laserski far" width="1152" height="864" loading="lazy" decoding="async" />
+              <div class="side-photo-cap"><span>Matrix Laser optika</span><span>Uvećaj ↗</span></div>
+            </div>
+            <div class="side-review-card">
+              <div class="side-stars" aria-hidden="true">★★★★★</div>
+              <p class="side-quote">„Jedan od najčistijih svetlosnih potpisa u klasi — prepoznatljiv iz daljine i danju i noću.“</p>
+              <div class="side-author">Design Quarterly · Dizajn</div>
+            </div>
+            <button class="side-action-btn" id="chLightsBtn" type="button">Upali / ugasi farove</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DARK EDITORIAL KPI RIBBON -->
+    <div class="kpi-ribbon">
+      <div class="kpi-ribbon-inner">
+        <div><div class="kpi-val">920 KS</div><div class="kpi-lbl">Hibridna snaga</div></div>
+        <div><div class="kpi-val">2.4 s</div><div class="kpi-lbl">0–100 km/h</div></div>
+        <div><div class="kpi-val">356 km/h</div><div class="kpi-lbl">Maks. brzina</div></div>
+        <div><div class="kpi-val">1.440 kg</div><div class="kpi-lbl">Masa vozila</div></div>
+        <div><div class="kpi-val">840 kg</div><div class="kpi-lbl">Aero potisak</div></div>
+      </div>
+    </div>
+
+    <!-- MACRO DETAIL GALLERY (EXTERNAL OPTIMIZED WEBP — 0 BASE64 BLOAT) -->
+    <section class="content-band" id="detalji">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Makro studija detalja</div>
+            <h2 class="section-title">Gume, motor i svetla</h2>
+          </div>
+          <p class="section-desc">Svaka komponenta oblikovana je u tamnom grafitu, brušenom titanijumu i vidljivom karbonu. Kliknite na fotografiju za puni prikaz i inženjersku belešku.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <article class="detail-card" data-lightbox="0" tabindex="0" role="button" aria-label="Otvori uvećani prikaz: Gume i karbon-keramika">
+            <div class="detail-img-wrap">
+              <img src="./static/media/detail-01-wheel-brakes.webp" alt="Kovana felna, guma i karbon-keramička kočnica" width="1152" height="864" loading="lazy" decoding="async" />
+              <span class="detail-badge">01 · Točak &amp; Kočnice</span>
+            </div>
+            <div class="detail-body">
+              <div class="detail-header"><h3 class="detail-title">Gume i karbon-keramika</h3><span class="detail-zoom">Uvećaj ↗</span></div>
+              <p class="detail-copy">Asimetrične gume visokog prianjanja na tamno sivim kovanim felnama sa šestoklipnim bronzanim čeljustima i perforiranim diskovima za brzo hlađenje.</p>
+              <div class="detail-specs-inline">
+                <div><div class="inline-spec-val">265/35 R20</div><div class="inline-spec-lbl">Napred</div></div>
+                <div><div class="inline-spec-val">335/30 R21</div><div class="inline-spec-lbl">Nazad</div></div>
+                <div><div class="inline-spec-val">420 mm</div><div class="inline-spec-lbl">Keramički disk</div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="detail-card" data-lightbox="1" tabindex="0" role="button" aria-label="Otvori uvećani prikaz: Twin-Turbo V8 sklop">
+            <div class="detail-img-wrap">
+              <img src="./static/media/detail-02-v8-engine.webp" alt="4.0L Twin-Turbo V8 motorni prostor" width="1152" height="864" loading="lazy" decoding="async" />
+              <span class="detail-badge">02 · Motorni prostor</span>
+            </div>
+            <div class="detail-body">
+              <div class="detail-header"><h3 class="detail-title">Twin-Turbo V8 sklop</h3><span class="detail-zoom">Uvećaj ↗</span></div>
+              <p class="detail-copy">Karbonski usisni plenum, ručno varene titanijumske cevi i dva turbopunjača sa varijabilnom geometrijom spušteni su duboko unutar šasije radi idealnog težišta.</p>
+              <div class="detail-specs-inline">
+                <div><div class="inline-spec-val">3.996 cm³</div><div class="inline-spec-lbl">Zapremina</div></div>
+                <div><div class="inline-spec-val">8.800 o/min</div><div class="inline-spec-lbl">Limit obrtaja</div></div>
+                <div><div class="inline-spec-val">44 / 56 %</div><div class="inline-spec-lbl">Raspodela mase</div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="detail-card" data-lightbox="2" tabindex="0" role="button" aria-label="Otvori uvećani prikaz: Matrix Laser farovi">
+            <div class="detail-img-wrap">
+              <img src="./static/media/detail-03-matrix-laser.webp" alt="Prednji Matrix LED laserski far" width="1152" height="864" loading="lazy" decoding="async" />
+              <span class="detail-badge">03 · Prednja optika</span>
+            </div>
+            <div class="detail-body">
+              <div class="detail-header"><h3 class="detail-title">Matrix Laser farovi</h3><span class="detail-zoom">Uvećaj ↗</span></div>
+              <p class="detail-copy">Oštra dnevna LED oštrica prati liniju haube, dok 84 nezavisna mikro-ogledala automatski zatamnjuju dolazeća vozila bez gubitka osvetljenja na krivinama.</p>
+              <div class="detail-specs-inline">
+                <div><div class="inline-spec-val">650 m</div><div class="inline-spec-lbl">Domet snopa</div></div>
+                <div><div class="inline-spec-val">84 px</div><div class="inline-spec-lbl">Matrix moduli</div></div>
+                <div><div class="inline-spec-val">5.600 K</div><div class="inline-spec-lbl">Temperatura</div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="detail-card" data-lightbox="3" tabindex="0" role="button" aria-label="Otvori uvećani prikaz: Zadnja svetla i izduv">
+            <div class="detail-img-wrap">
+              <img src="./static/media/detail-04-rear-oled-diffuser.webp" alt="Zadnja LED svetlosna traka i karbonski difuzor" width="1152" height="864" loading="lazy" decoding="async" />
+              <span class="detail-badge">04 · Zadnji deo &amp; Difuzor</span>
+            </div>
+            <div class="detail-body">
+              <div class="detail-header"><h3 class="detail-title">Zadnja svetla i izduv</h3><span class="detail-zoom">Uvećaj ↗</span></div>
+              <p class="detail-copy">Monolitna crvena LED traka povezuje zadnje blatobrane iznad dubokog karbonskog difuzora sa četiri kanala i dva visoko postavljena titanijumska završetka izduva.</p>
+              <div class="detail-specs-inline">
+                <div><div class="inline-spec-val">1.72 m</div><div class="inline-spec-lbl">Širina trake</div></div>
+                <div><div class="inline-spec-val">Titanijum</div><div class="inline-spec-lbl">Izduvni topovi</div></div>
+                <div><div class="inline-spec-val">12°</div><div class="inline-spec-lbl">Ugao difuzora</div></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRIVE MODES -->
+    <section class="content-band" id="rezimi">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Dinamička telemetrija</div>
+            <h2 class="section-title">Režimi vožnje</h2>
+          </div>
+          <div class="mode-switcher" role="tablist" aria-label="Režimi vožnje">
+            <button class="mode-btn" data-mode="comfort" role="tab" aria-selected="false" type="button">Comfort</button>
+            <button class="mode-btn active" data-mode="sport" role="tab" aria-selected="true" type="button">Sport</button>
+            <button class="mode-btn" data-mode="track" role="tab" aria-selected="false" type="button">Track</button>
+          </div>
+        </div>
+        <p class="detail-copy" style="max-width: 680px; margin-top: -16px;">Promena režima istovremeno ažurira telemetrijske parametre ispod, menja visinu oslanjanja i ugao zadnjeg krila na 3D modelu i ažurira vašu konfiguraciju u formi za upit.</p>
+
+        <div class="telemetry-grid">
+          <div class="tel-card"><div class="tel-label">Raspoloživa snaga</div><div class="tel-value" id="telPower">840 KS</div><div class="tel-bar"><div class="tel-bar-fill" id="telPowerBar" style="width: 91%;"></div></div><div class="tel-note" id="telPowerNote">V8 + progresivna e-pomoć</div></div>
+          <div class="tel-card"><div class="tel-label">Visina oslanjanja</div><div class="tel-value" id="telRide">102 mm</div><div class="tel-bar"><div class="tel-bar-fill" id="telRideBar" style="width: 68%;"></div></div><div class="tel-note" id="telRideNote">Balans između puta i krivina</div></div>
+          <div class="tel-card"><div class="tel-label">Ugao zadnjeg krila</div><div class="tel-value" id="telWing">11°</div><div class="tel-bar"><div class="tel-bar-fill" id="telWingBar" style="width: 55%;"></div></div><div class="tel-note" id="telWingNote">Aktivno prilagođavanje otpora</div></div>
+          <div class="tel-card"><div class="tel-label">Odziv menjača (DCT)</div><div class="tel-value" id="telShift">68 ms</div><div class="tel-bar"><div class="tel-bar-fill" id="telShiftBar" style="width: 78%;"></div></div><div class="tel-note" id="telShiftNote">8-stepeni sa duplim kvačilom</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL TECHNICAL SPECIFICATIONS (24 ITEMS) -->
+    <section class="content-band" id="specifikacije">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Potpuna dokumentacija</div>
+            <h2 class="section-title">Tehničke specifikacije</h2>
+          </div>
+          <p class="section-desc">Kompletan pregled dimenzija, pogonskog sklopa, oslanjanja i kočionog sistema koncepta Valkyr GT-01.</p>
+        </div>
+
+        <div class="specs-table-wrap">
+          <div class="specs-category-row">
+            <div class="specs-cat-name">Pogonski sklop</div>
+            <div class="specs-cat-items">
+              <div class="spec-row-item"><span class="spec-k">Arhitektura motora</span><span class="spec-v">4.0L V8 Twin-Turbo + e-motor</span></div>
+              <div class="spec-row-item"><span class="spec-k">Maksimalna snaga</span><span class="spec-v">920 KS (677 kW)</span></div>
+              <div class="spec-row-item"><span class="spec-k">Obrtni moment</span><span class="spec-v">980 Nm @ 3.000–6.200 o/min</span></div>
+              <div class="spec-row-item"><span class="spec-k">Menjač</span><span class="spec-v">8-stepeni DCT, poluge na volanu</span></div>
+              <div class="spec-row-item"><span class="spec-k">Pogon</span><span class="spec-v">AWD sa vektorisanjem momenta</span></div>
+              <div class="spec-row-item"><span class="spec-k">Baterija (hibrid)</span><span class="spec-v">6.8 kWh Li-ion, 800 V</span></div>
+            </div>
+          </div>
+          <div class="specs-category-row">
+            <div class="specs-cat-name">Performanse</div>
+            <div class="specs-cat-items">
+              <div class="spec-row-item"><span class="spec-k">Ubrzanje 0–100 km/h</span><span class="spec-v">2.4 s</span></div>
+              <div class="spec-row-item"><span class="spec-k">Ubrzanje 0–200 km/h</span><span class="spec-v">6.9 s</span></div>
+              <div class="spec-row-item"><span class="spec-k">Maksimalna brzina</span><span class="spec-v">356 km/h</span></div>
+              <div class="spec-row-item"><span class="spec-k">Kočenje 100–0 km/h</span><span class="spec-v">28.6 m</span></div>
+              <div class="spec-row-item"><span class="spec-k">Električni domet</span><span class="spec-v">28 km (tihi režim)</span></div>
+              <div class="spec-row-item"><span class="spec-k">Odnos snage i mase</span><span class="spec-v">639 KS / toni</span></div>
+            </div>
+          </div>
+          <div class="specs-category-row">
+            <div class="specs-cat-name">Dimenzije &amp; Masa</div>
+            <div class="specs-cat-items">
+              <div class="spec-row-item"><span class="spec-k">Dužina</span><span class="spec-v">4.580 mm</span></div>
+              <div class="spec-row-item"><span class="spec-k">Širina (bez retrovizora)</span><span class="spec-v">2.010 mm</span></div>
+              <div class="spec-row-item"><span class="spec-k">Visina</span><span class="spec-v">1.185 mm</span></div>
+              <div class="spec-row-item"><span class="spec-k">Međuosovinsko rastojanje</span><span class="spec-v">2.710 mm</span></div>
+              <div class="spec-row-item"><span class="spec-k">Masa praznog vozila</span><span class="spec-v">1.440 kg</span></div>
+              <div class="spec-row-item"><span class="spec-k">Šasija</span><span class="spec-v">Karbonski monokok</span></div>
+            </div>
+          </div>
+          <div class="specs-category-row">
+            <div class="specs-cat-name">Točkovi &amp; Oslanjanje</div>
+            <div class="specs-cat-items">
+              <div class="spec-row-item"><span class="spec-k">Prednje gume</span><span class="spec-v">265/35 ZR20</span></div>
+              <div class="spec-row-item"><span class="spec-k">Zadnje gume</span><span class="spec-v">335/30 ZR21</span></div>
+              <div class="spec-row-item"><span class="spec-k">Prednje kočnice</span><span class="spec-v">420 mm CCM, 6-klipne</span></div>
+              <div class="spec-row-item"><span class="spec-k">Zadnje kočnice</span><span class="spec-v">390 mm CCM, 4-klipne</span></div>
+              <div class="spec-row-item"><span class="spec-k">Oslanjanje</span><span class="spec-v">Push-rod aktivni amortizeri</span></div>
+              <div class="spec-row-item"><span class="spec-k">Upravljanje</span><span class="spec-v">Elektro-hidraulično + zadnja osovina</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFORMANCE SIMULATOR & V8 SOUND STUDIO -->
+    <section class="content-band" id="simulator">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Interaktivni laboratorijum</div>
+            <h2 class="section-title">Simulator performansi</h2>
+          </div>
+          <p class="section-desc">Pomerite klizač brzine da vidite procenjeni aerodinamički potisak, zaustavni put i vreme ubrzanja, ili pokrenite kratak V8 zvučni test.</p>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-panel">
+            <div class="sim-slider-head">
+              <label for="simSpeedSlider" class="tel-label" style="margin:0;">Ciljna brzina</label>
+              <span class="sim-speed-readout" id="simSpeedVal">200 km/h</span>
+            </div>
+            <div class="sim-slider-wrap">
+              <input type="range" class="valkyr-range" id="simSpeedSlider" min="100" max="350" step="10" value="200" />
+            </div>
+            <div class="sim-metrics">
+              <div class="sim-metric-box"><div class="sim-m-val" id="simDownforce">538 kg</div><div class="sim-m-lbl">Potisak (Aero)</div></div>
+              <div class="sim-metric-box"><div class="sim-m-val" id="simBraking">114 m</div><div class="sim-m-lbl">Zaustavni put</div></div>
+              <div class="sim-metric-box"><div class="sim-m-val" id="simTime">6.9 s</div><div class="sim-m-lbl">0 → brzina</div></div>
+            </div>
+          </div>
+
+          <div class="sim-panel rev-box">
+            <div>
+              <div class="tel-label">Zvučni studio · 4.0L V8</div>
+              <h3 style="font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 0.06em; margin-bottom: 6px;">Turiranje &amp; ambijent</h3>
+              <p class="detail-copy" style="margin-bottom: 14px;">Isprobajte suptilno V8 turiranje ili uključite jednu od tri ambijentalne numere dok istražujete 3D model.</p>
+              <div class="rev-rpm-meter"><div class="rev-rpm-fill" id="studioRpmFill"></div></div>
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-muted); margin-top:6px;">
+                <span>1.100 o/min</span>
+                <span id="studioRpmText">1.100 o/min</span>
+                <span>8.800 o/min</span>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn-kreni" id="studioRevBtn" type="button">▶ Turiraj V8</button>
+              <button class="nav-pill" id="studioMusicToggleBtn" type="button">Ambijent: OFF</button>
+              <button class="nav-pill" id="studioTrackNextBtn" type="button">Numera: Nocturne Drive</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRESS REVIEWS + ENGINEERING HIGHLIGHTS -->
+    <section class="content-band" id="recenzije">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Utisci koncepta</div>
+            <h2 class="section-title">Recenzije i ocene</h2>
+          </div>
+          <div class="review-filters" role="group" aria-label="Filter recenzija">
+            <button class="rev-filter-btn active" data-rev-filter="all" type="button">Sve</button>
+            <button class="rev-filter-btn" data-rev-filter="perf" type="button">Performanse</button>
+            <button class="rev-filter-btn" data-rev-filter="design" type="button">Dizajn</button>
+            <button class="rev-filter-btn" data-rev-filter="tech" type="button">Tehnologija</button>
+          </div>
+        </div>
+
+        <div class="reviews-grid">
+          <article class="press-card" data-rev-cat="perf"><span class="press-tag">Performanse</span><p class="press-quote">„Kombinacija ravne radilice i električnog boosta daje osećaj da ubrzanje nikada ne posustaje, čak ni iznad 240 km/h.“</p><div class="press-foot"><span class="press-source">Apex Review</span><span class="press-score">9.8 / 10</span></div></article>
+          <article class="press-card" data-rev-cat="design"><span class="press-tag">Dizajn</span><p class="press-quote">„Proporcije u tamnom grafitu na čistoj svetloj pozadini pokazuju koliko minimalizam može da deluje agresivno i bezvremenski.“</p><div class="press-foot"><span class="press-source">Design Quarterly</span><span class="press-score">9.6 / 10</span></div></article>
+          <article class="press-card" data-rev-cat="tech"><span class="press-tag">Tehnologija</span><p class="press-quote">„Matrix Laser optika i aktivno oslanjanje rade tiho u pozadini, pretvarajući hiperautomobil u iznenađujuće pitom GT.“</p><div class="press-foot"><span class="press-source">Nordic Drive</span><span class="press-score">9.5 / 10</span></div></article>
+          <article class="press-card" data-rev-cat="perf"><span class="press-tag">Performanse</span><p class="press-quote">„Karbon-keramički diskovi od 420 mm ulivaju ogromno poverenje — automobil menja brzinu jednako brutalno i na kočenju.“</p><div class="press-foot"><span class="press-source">AutoMagazin</span><span class="press-score">9.7 / 10</span></div></article>
+          <article class="press-card" data-rev-cat="design"><span class="press-tag">Dizajn</span><p class="press-quote">„Zadnja OLED traka i duboki karbonski difuzor deluju kao skulptura iz Muzeja savremene umetnosti, a ne samo deo šasije.“</p><div class="press-foot"><span class="press-source">Forma Auto</span><span class="press-score">9.9 / 10</span></div></article>
+          <article class="press-card" data-rev-cat="tech"><span class="press-tag">Tehnologija</span><p class="press-quote">„Vektorisanje momenta i zakretanje zadnjih točkova brišu osećaj širine vozila tokom brzog preticanja kroz grad.“</p><div class="press-foot"><span class="press-source">Turbo Lab</span><span class="press-score">9.6 / 10</span></div></article>
+        </div>
+
+        <div class="eng-grid">
+          <div class="eng-card"><div class="section-kicker" style="margin:0;">01 · Šasija</div><h3>Karbonska ćelija bez kompromisa</h3><p>Monokok od autoklaviranog karbona sa aluminijumskim podokvirima pruža torzionu čvrstinu od 52.000 Nm/° uz rekordno nisku masu.</p></div>
+          <div class="eng-card"><div class="section-kicker" style="margin:0;">02 · Termika</div><h3>Aktivno hlađenje u šest zona</h3><p>Bočni usisnici i skriveni kanali ispod podnice automatski otvaraju zaklopke za hlađenje V8 turbina, baterije i zadnjih kočnica.</p></div>
+          <div class="eng-card"><div class="section-kicker" style="margin:0;">03 · Kokpit</div><h3>Minimalistička telemetrija</h3><p>Zakrivljeni ekran ispred vozača prikazuje samo ključne podatke: obrtaje, temperature guma, pritisak turbine i režim oslanjanja.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW CONVERSION SECTION: STUDIO INQUIRY & LIVE 3D CONFIGURATION -->
+    <section class="content-band" id="upit">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Konverzija &amp; 3D Produkcija</div>
+            <h2 class="section-title">Studijski upit i konfiguracija</h2>
+          </div>
+          <p class="section-desc">Zakažite privatnu 3D prezentaciju koncepta VALKYR GT-01, preuzmite tehničku/press dokumentaciju ili naručite interaktivni 3D WebGL studio za sopstveni proizvod.</p>
+        </div>
+
+        <div class="inquiry-grid">
+          <div class="config-summary-card">
+            <div class="section-kicker" style="margin-bottom:4px;">Aktivna 3D specifikacija</div>
+            <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:8px;">Vaš izabrani VALKYR GT-01</h3>
+            <p style="font-size:0.92rem;color:var(--ink-secondary);">Svaka promena boje, završnog laka u 3D doku ili režima vožnje automatski se beleži uz vaš upit.</p>
+
+            <div class="config-live-box" aria-live="polite">
+              <div class="config-row">
+                <span>Boja karoserije</span>
+                <span class="config-paint-badge">
+                  <span id="cfgPaintChip" class="config-paint-chip"></span>
+                  <span id="cfgPaintText">Grafit tamno siva (#2e333c)</span>
+                </span>
+              </div>
+              <div class="config-row">
+                <span>Završni lak</span>
+                <strong id="cfgFinishText">Metalik</strong>
+              </div>
+              <div class="config-row">
+                <span>Režim telemetrije</span>
+                <strong id="cfgModeText">Sport</strong>
+              </div>
+            </div>
+
+            <div style="margin-top:18px;font-size:0.86rem;color:var(--ink-muted);">
+              Želite drugu kombinaciju? <a href="#top" style="color:var(--accent-bronze-text);font-weight:600;">Vratite se u 3D konfigurator ↑</a>
+            </div>
+          </div>
+
+          <div class="inquiry-form-card">
+            <form id="studio-inquiry-form" novalidate>
+              <div class="hp-field" aria-hidden="true">
+                <label for="inq-website">Website</label>
+                <input id="inq-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="inq-name">Ime i prezime *</label>
+                  <input id="inq-name" name="full_name" type="text" class="form-control" required autocomplete="name" maxlength="120" placeholder="Vaše ime i prezime" aria-describedby="err-inq-name" />
+                  <span id="err-inq-name" class="field-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                  <label for="inq-email">Poslovni ili lični email *</label>
+                  <input id="inq-email" name="email" type="email" class="form-control" required autocomplete="email" maxlength="254" placeholder="ime@kompanija.rs" aria-describedby="err-inq-email" />
+                  <span id="err-inq-email" class="field-error" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="inq-org">Kompanija / Medij / Studio (opciono)</label>
+                  <input id="inq-org" name="organization" type="text" class="form-control" autocomplete="organization" maxlength="120" placeholder="Naziv studija ili redakcije" aria-describedby="err-inq-org" />
+                  <span id="err-inq-org" class="field-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                  <label for="inq-type">Vrsta upita *</label>
+                  <select id="inq-type" name="inquiry_type" class="form-control" aria-describedby="err-inq-type">
+                    <option value="private_presentation">Privatna 3D prezentacija koncepta</option>
+                    <option value="custom_3d_studio">Izrada 3D WebGL studija za naš brend</option>
+                    <option value="press_media">Press &amp; medijska dokumentacija</option>
+                    <option value="technical_inquiry">Tehnički / inženjerski upit</option>
+                  </select>
+                  <span id="err-inq-type" class="field-error" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="inq-msg">Poruka / Detalji zahteva *</label>
+                <textarea id="inq-msg" name="message" class="form-control" required maxlength="3000" placeholder="Napišite ukratko povod upita, željeni termin prezentacije ili opis 3D projekta..." aria-describedby="err-inq-msg"></textarea>
+                <span id="err-inq-msg" class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="consent-row">
+                <input id="inq-consent" name="consent" type="checkbox" required aria-describedby="err-inq-consent" />
+                <label for="inq-consent">Saglasan/na sam sa obradom podataka iz ovog upita u skladu sa <a href="./politika-privatnosti.html">Politikom privatnosti</a>.</label>
+              </div>
+              <span id="err-inq-consent" class="field-error" aria-live="polite"></span>
+
+              <button id="inq-submit" type="submit" class="btn-kreni" style="width:100%;">Pošalji studijski upit</button>
+
+              <div id="inq-status" class="form-status" role="status" aria-live="polite" hidden></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">VALKYR GT-01</div>
+        <div style="font-size:0.8rem;margin-top:4px;">&copy; <span data-current-year>2026</span> VALKYR 3D Studio &amp; Tehnička Studija. Sva prava zadržana.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#poglavlja">3D Studija</a>
+        <a href="#detalji">Detalji</a>
+        <a href="#specifikacije">Specifikacije</a>
+        <a href="#upit">Studio Upit</a>
+        <a href="./politika-privatnosti.html">Politika privatnosti</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Zatvorite uvećani prikaz">&times;</button>
+      <img class="lightbox-img" id="lightboxImg" src="./static/media/detail-01-wheel-brakes.webp" alt="Uvećani detalj" width="1152" height="864" />
+      <div class="lightbox-caption">
+        <h3 id="lightboxTitle">Detalj</h3>
+        <p id="lightboxText"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CINEMA LOADER & FULLSCREEN NIGHT-CITY OVERLAY -->
+  <div class="cinema-loader" id="cinemaLoader" aria-live="polite">
+    <div class="loader-brand">VALKYR</div>
+    <div class="loader-sub" id="cinemaLoaderText">Priprema noćnog grada…</div>
+    <div class="loader-track"><div class="loader-fill" id="cinemaLoaderFill"></div></div>
+    <div class="loader-pct" id="cinemaLoaderPct">0%</div>
+  </div>
+
+  <div class="cinema-overlay" id="cinemaOverlay" role="dialog" aria-modal="true" aria-label="3D kinematografska noćna vožnja kroz grad">
+    <div class="cinema-bar-top"></div>
+    <canvas id="cinemaCanvas"></canvas>
+    <div class="cinema-bar-bottom"></div>
+
+    <div class="cinema-hud-top">
+      <div class="cinema-badge">
+        <span class="cinema-rec-dot" aria-hidden="true"></span>
+        <span id="cinemaCamName">Kadar 01 · Potera pozadi</span>
+      </div>
+      <div class="cinema-controls">
+        <button class="cinema-btn" id="cinemaSoundBtn" type="button">Zvuk: ON</button>
+        <button class="cinema-btn" id="cinemaMusicBtn" type="button">Muzika: ON</button>
+        <button class="cinema-btn" id="cinemaTrackBtn" type="button">♪ Nocturne</button>
+        <label for="cinemaVolSlider" class="hp-field">Jačina zvuka</label>
+        <input type="range" id="cinemaVolSlider" min="0" max="1" step="0.05" value="0.72" aria-label="Jačina zvuka" style="width:74px; accent-color:#D8B792; cursor:pointer;" />
+        <button class="cinema-btn" id="cinemaNextCamBtn" type="button">Promeni kadar</button>
+        <button class="cinema-btn" id="cinemaPauseBtn" type="button">Pauza</button>
+        <button class="cinema-btn" id="cinemaCloseBtn" type="button">× Zatvori</button>
+      </div>
+    </div>
+
+    <div class="cinema-story-card" id="cinemaStoryCard">
+      <div class="cinema-story-kicker" id="cinemaStoryKicker">01 / KONSTRUKCIJA</div>
+      <h3 class="cinema-story-title" id="cinemaStoryTitle">Karbonski monokok i nisko težište</h3>
+      <p class="cinema-story-text" id="cinemaStoryText">Šasija teška svega 1.440 kg izrađena je od kovanog karbona visoke torzione čvrstine. Pri brzim gradskim manevrima masa ostaje nisko između osovina, pa automobil bez zakašnjenja menja traku.</p>
+      <div class="cinema-story-progress"><div class="cinema-story-progress-fill" id="cinemaStoryProgress"></div></div>
+    </div>
+
+    <div class="cinema-telemetry">
+      <div>
+        <div class="cinema-speed-val" id="cinemaSpeed">214</div>
+        <div class="cinema-speed-unit">km/h</div>
+      </div>
+      <div class="cinema-mini-grid">
+        <div><div class="cinema-stat-v" id="cinemaGear">M5</div><div class="cinema-stat-k">Stepen</div></div>
+        <div><div class="cinema-stat-v" id="cinemaOvertakes">0</div><div class="cinema-stat-k">Preticanja</div></div>
+        <div><div class="cinema-stat-v" id="cinemaGForce">0.4 G</div><div class="cinema-stat-k">Bočna sila</div></div>
+        <div><div class="cinema-stat-v" id="cinemaRpm">6.840</div><div class="cinema-stat-k">o/min</div></div>
+        <div class="cinema-rpm-bar"><div class="cinema-rpm-fill" id="cinemaRpmFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./static/js/vendor/three.min.js"></script>
+  <script type="module" src="./static/js/main.js"></script>
+</body>
+</html>

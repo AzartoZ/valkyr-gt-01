@@ -125,6 +125,13 @@ export function initStudioInquiryForm() {
     submitBtn.disabled = true;
     submitBtn.textContent = 'Slanje konfiguracije...';
 
+    if (window.location.hostname.endsWith('github.io')) {
+      form.reset();
+      showStatus('success', `Demo prikaz (GitHub Pages): Konfiguracija [${payload.selected_paint}, ${payload.selected_finish}, ${payload.selected_mode}] je validirana. Za SQLite upis pokrenite FastAPI server.`);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Pošalji studijski upit';
+      return;
+    }
     try {
       const resp = await fetch('/api/inquiries', {
         method: 'POST',
