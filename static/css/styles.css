@@ -1549,7 +1549,7 @@ textarea.form-control {
     gap: 8px;
   }
 
-  .nav-actions .nav-pill {
+  #freeOrbitBtn {
     display: none;
   }
 
