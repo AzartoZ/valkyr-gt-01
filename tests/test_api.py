@@ -163,7 +163,15 @@ def test_body_size_limit_413(tmp_path: Path) -> None:
 
 
 def test_static_pages_and_webp_media_mime_types(client: TestClient) -> None:
-    for route in ["/", "/politika-privatnosti", "/robots.txt", "/sitemap.xml", "/static/js/vendor/three.min.js"]:
+    for route in [
+        "/",
+        "/politika-privatnosti",
+        "/robots.txt",
+        "/sitemap.xml",
+        "/static/js/vendor/three.min.js",
+        "/static/js/glb-loader.js",
+        "/static/js/car-materials.js",
+    ]:
         r = client.get(route)
         assert r.status_code == 200, f"Route {route} failed with {r.status_code}"
 
@@ -178,3 +186,9 @@ def test_static_pages_and_webp_media_mime_types(client: TestClient) -> None:
         assert mr.status_code == 200
         assert mr.headers["content-type"].startswith("image/webp")
         assert mr.headers["x-content-type-options"] == "nosniff"
+
+    glb = client.get("/static/media/valkyr-gt01.glb")
+    assert glb.status_code == 200
+    assert glb.headers["content-type"].startswith("model/gltf-binary")
+    assert glb.headers["x-content-type-options"] == "nosniff"
+    assert glb.content[:4] == b"glTF"

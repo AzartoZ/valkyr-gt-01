@@ -1,8 +1,13 @@
 /**
- * VALKYR GT-01 — Lazy-Initialized Fullscreen Night-City 3D Overtaking Cinema Mode
+ * VALKYR GT-01 — Upgraded Fullscreen Night-City 3D Overtaking Cinema Mode
+ * Uses the sculpted Blender GLB hypercar with live steering, active air-brake wing,
+ * glowing CCM brake rotors, DCT gear-shift exhaust backfires, volumetric Matrix Laser beams,
+ * multi-part sculpted traffic vehicles, and speed-reactive dynamic FOV.
  */
 import { cinemaAudio, initCinemaAudio, updateCinemaAudioLevels, updateEngineSound, cycleAmbientTrack } from './audio-v8.js';
-import { studio3DContext } from './studio-3d.js';
+import { studio3DContext, CAR_GLB_URL } from './studio-3d.js';
+import { loadGLBModel } from './glb-loader.js';
+import { createStudioEnvMap, createCarMaterialSet } from './car-materials.js';
 
 const CINEMA_STORIES = [
   {
@@ -17,8 +22,8 @@ const CINEMA_STORIES = [
   },
   {
     kicker: '03 / AERODINAMIKA',
-    title: 'Aktivni spojler i stabilnost pri 250+ km/h',
-    text: 'Zadnje karbonsko krilo neprekidno prilagođava ugao prema brzini i bočnom ubrzanju, stvarajući do 840 kg potiska koji lepi gume za asfalt tokom svakog oštrog preticanja.'
+    title: 'Aktivni spojler i vazdušna kočnica',
+    text: 'Zadnje karbonsko krilo neprekidno prilagođava ugao prema brzini i kočenju, stvarajući do 840 kg potiska koji lepi gume za asfalt tokom svakog oštrog preticanja.'
   },
   {
     kicker: '04 / KOČENJE & GUME',
@@ -38,12 +43,64 @@ const CINEMA_STORIES = [
 ];
 
 const CINEMA_CAM_SHOTS = [
-  { name: 'Kadar 01 · Potera pozadi', pos: (x) => [x * 0.55, 1.85, 6.2], look: (x) => [x * 0.85, 0.72, -16] },
-  { name: 'Kadar 02 · Bočni tracking', pos: (x) => [x + 4.9, 1.45, 0.9], look: (x) => [x, 0.68, -2.5] },
-  { name: 'Kadar 03 · Prednji 3/4 ugao', pos: (x) => [x * 0.6 - 3.6, 1.25, -5.8], look: (x) => [x, 0.65, 1.2] },
-  { name: 'Kadar 04 · Vazdušni dron kadar', pos: (x) => [x * 0.35 + 6.4, 7.6, 9.2], look: (x) => [x * 0.75, 0.5, -14] },
-  { name: 'Kadar 05 · Niski asfalt ugao', pos: (x) => [x - 2.35, 0.56, 3.1], look: (x) => [x + 0.15, 0.52, -8] }
+  { name: 'Kadar 01 · Potera pozadi', pos: (x) => [x * 0.55, 1.82, 6.1], look: (x) => [x * 0.85, 0.72, -16] },
+  { name: 'Kadar 02 · Bočni tracking', pos: (x) => [x + 4.8, 1.40, 0.8], look: (x) => [x, 0.66, -2.5] },
+  { name: 'Kadar 03 · Prednji 3/4 ugao', pos: (x) => [x * 0.6 - 3.6, 1.22, -5.7], look: (x) => [x, 0.62, 1.2] },
+  { name: 'Kadar 04 · Vazdušni dron kadar', pos: (x) => [x * 0.35 + 6.4, 7.4, 9.0], look: (x) => [x * 0.75, 0.5, -14] },
+  { name: 'Kadar 05 · Niski asfalt & točak', pos: (x) => [x - 2.35, 0.54, 2.95], look: (x) => [x + 0.15, 0.50, -8] }
 ];
+
+function buildTrafficVehicle(THREE, colorHex, isSuv, sharedMats) {
+  const tg = new THREE.Group();
+  const bodyH = isSuv ? 0.80 : 0.54;
+  const cabH = isSuv ? 0.52 : 0.42;
+  const len = isSuv ? 4.45 : 4.25;
+  const w = isSuv ? 1.86 : 1.78;
+
+  const paintMat = new THREE.MeshStandardMaterial({
+    color: colorHex,
+    roughness: 0.30,
+    metalness: 0.62
+  });
+
+  // Lower body
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(w, bodyH, len), paintMat);
+  lower.position.y = bodyH / 2 + 0.30;
+  tg.add(lower);
+
+  // Tapered upper greenhouse cabin
+  const cabLen = isSuv ? len * 0.62 : len * 0.48;
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.84, cabH, cabLen), sharedMats.glass);
+  cabin.position.set(0, bodyH + 0.30 + cabH * 0.44, isSuv ? 0.18 : 0.12);
+  tg.add(cabin);
+
+  // Roof cap
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.80, 0.06, cabLen * 0.88), paintMat);
+  roof.position.set(0, bodyH + 0.30 + cabH * 0.90, isSuv ? 0.18 : 0.12);
+  tg.add(roof);
+
+  // 4 wheels
+  const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 16);
+  wheelGeo.rotateZ(Math.PI / 2);
+  [[-w / 2 + 0.04, -len * 0.31], [w / 2 - 0.04, -len * 0.31], [-w / 2 + 0.04, len * 0.31], [w / 2 - 0.04, len * 0.31]].forEach(([wx, wz]) => {
+    const wh = new THREE.Mesh(wheelGeo, sharedMats.tire);
+    wh.position.set(wx, 0.32, wz);
+    tg.add(wh);
+  });
+
+  // Tail lights + subtle bar & headlights
+  const tlBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.82, 0.07, 0.05), sharedMats.tail);
+  tlBar.position.set(0, bodyH * 0.62 + 0.30, len / 2 + 0.02);
+  tg.add(tlBar);
+
+  [-w * 0.34, w * 0.34].forEach((tx) => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.05), sharedMats.head);
+    hl.position.set(tx, bodyH * 0.56 + 0.30, -len / 2 - 0.02);
+    tg.add(hl);
+  });
+
+  return tg;
+}
 
 export function initCinemaDrive() {
   const cinemaOverlay = document.getElementById('cinemaOverlay');
@@ -59,10 +116,10 @@ export function initCinemaDrive() {
   let cinemaScene;
   let cinemaCamera;
   let cHeroCar;
-  let cHeroPaintMat;
-  let cHeroRearMat;
+  let cHeroMats;
   let cHeroBrakeGlow;
-  let cHeroWheels = [];
+  let cExhaustFlash;
+  let cRig = null;
   let cRoadLines = [];
   let cLamps = [];
   let cBuildings = [];
@@ -72,14 +129,14 @@ export function initCinemaDrive() {
   let lastTriggerEl = null;
 
   function syncCinemaPaint() {
-    if (!cinemaInited || !cHeroPaintMat || !studio3DContext.bodyPaintMat) return;
+    if (!cinemaInited || !cHeroMats || !studio3DContext.bodyPaintMat) return;
     const src = studio3DContext.bodyPaintMat;
-    cHeroPaintMat.color.copy(src.color);
-    cHeroPaintMat.metalness = src.metalness;
-    cHeroPaintMat.roughness = src.roughness;
-    cHeroPaintMat.clearcoat = src.clearcoat;
-    cHeroPaintMat.clearcoatRoughness = src.clearcoatRoughness;
-    cHeroPaintMat.needsUpdate = true;
+    cHeroMats.bodyPaint.color.copy(src.color);
+    cHeroMats.bodyPaint.metalness = src.metalness;
+    cHeroMats.bodyPaint.roughness = src.roughness;
+    cHeroMats.bodyPaint.clearcoat = src.clearcoat;
+    cHeroMats.bodyPaint.clearcoatRoughness = src.clearcoatRoughness;
+    cHeroMats.bodyPaint.needsUpdate = true;
   }
   studio3DContext.onPaintChanged = syncCinemaPaint;
 
@@ -88,7 +145,7 @@ export function initCinemaDrive() {
     c.width = 128;
     c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#0f141d';
+    ctx.fillStyle = '#0c111a';
     ctx.fillRect(0, 0, 128, 256);
     let rng = (seed * 9301 + 49297) % 233280;
     const rand = () => {
@@ -108,35 +165,42 @@ export function initCinemaDrive() {
     return new THREE.CanvasTexture(c);
   }
 
-  function buildCinemaScene() {
+  async function buildCinemaScene() {
     if (cinemaInited) return;
     cinemaRenderer = new THREE.WebGLRenderer({ canvas: cinemaCanvas, antialias: true, powerPreference: 'high-performance' });
     cinemaRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     cinemaRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-    cinemaRenderer.toneMappingExposure = 1.24;
+    cinemaRenderer.toneMappingExposure = 1.26;
     cinemaRenderer.outputEncoding = THREE.sRGBEncoding;
 
     cinemaScene = new THREE.Scene();
-    cinemaScene.background = new THREE.Color('#090d14');
-    cinemaScene.fog = new THREE.FogExp2('#090d14', 0.0115);
-    if (studio3DContext.scene && studio3DContext.scene.environment) {
-      cinemaScene.environment = studio3DContext.scene.environment;
-    }
+    cinemaScene.background = new THREE.Color('#070b12');
+    cinemaScene.fog = new THREE.FogExp2('#070b12', 0.0112);
+    cinemaScene.environment = createStudioEnvMap(THREE, cinemaRenderer, true);
 
     cinemaCamera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 220);
 
-    cinemaScene.add(new THREE.HemisphereLight(0x3a4d6f, 0x1a1510, 0.85));
-    const cMoon = new THREE.DirectionalLight(0x88a8dc, 0.7);
+    cinemaScene.add(new THREE.HemisphereLight(0x465c82, 0x1b1510, 0.92));
+    const cMoon = new THREE.DirectionalLight(0x8fb2e6, 0.78);
     cMoon.position.set(14, 28, 10);
     cinemaScene.add(cMoon);
 
+    // Glossy wet-asphalt night boulevard
     const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(14.8, 240),
-      new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.36, metalness: 0.28 })
+      new THREE.PlaneGeometry(15.0, 240),
+      new THREE.MeshStandardMaterial({ color: 0x12151b, roughness: 0.28, metalness: 0.36 })
     );
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0, -65);
     cinemaScene.add(road);
+
+    // Side curbs
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.6 });
+    [-7.55, 7.55].forEach((cx) => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 240), curbMat);
+      curb.position.set(cx, 0.09, -65);
+      cinemaScene.add(curb);
+    });
 
     const stripeMat = new THREE.MeshBasicMaterial({ color: 0xd0d7e2, transparent: true, opacity: 0.78 });
     [-3.0, 0.0, 3.0].forEach((lx) => {
@@ -166,7 +230,7 @@ export function initCinemaDrive() {
         lampBulb.position.set(fixtureX, 6.62, 0);
         g.add(lampBulb);
         if (realLampCount < 6 && (Math.abs(z) % 32 === 12 || z === -4)) {
-          const pLight = new THREE.PointLight(0xffb838, 1.55, 22, 1.6);
+          const pLight = new THREE.PointLight(0xffb838, 1.75, 24, 1.55);
           pLight.position.set(fixtureX, 5.9, 0);
           g.add(pLight);
           realLampCount += 1;
@@ -181,7 +245,7 @@ export function initCinemaDrive() {
       color: 0x202733,
       emissive: 0xffffff,
       emissiveMap: createNightBuildingTexture(seed),
-      emissiveIntensity: 0.72,
+      emissiveIntensity: 0.78,
       roughness: 0.35,
       metalness: 0.55
     }));
@@ -190,7 +254,7 @@ export function initCinemaDrive() {
         const idx = Math.abs(z * 7 + side * 13);
         const bw = 7.5 + (idx % 6);
         const bd = 7.5 + ((idx * 3) % 5);
-        const bh = 18 + ((idx * 5) % 36);
+        const bh = 18 + ((idx * 5) % 38);
         const bGroup = new THREE.Group();
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), sharedBldgMats[idx % sharedBldgMats.length]);
         mesh.position.y = bh / 2;
@@ -201,108 +265,85 @@ export function initCinemaDrive() {
       });
     }
 
-    // Hero Car
+    // Hero Car — Instantiate the sculpted Blender GLB hypercar!
     cHeroCar = new THREE.Group();
     const baseMat = studio3DContext.bodyPaintMat;
-    cHeroPaintMat = new THREE.MeshPhysicalMaterial({
-      color: baseMat ? baseMat.color.clone() : new THREE.Color(0x2e333c),
-      metalness: baseMat ? baseMat.metalness : 0.72,
-      roughness: baseMat ? baseMat.roughness : 0.24,
+    cHeroMats = createCarMaterialSet(THREE, {
+      isNight: true,
+      color: baseMat ? baseMat.color : new THREE.Color('#2e333c'),
+      metalness: baseMat ? baseMat.metalness : 0.74,
+      roughness: baseMat ? baseMat.roughness : 0.22,
       clearcoat: baseMat ? baseMat.clearcoat : 1.0,
-      clearcoatRoughness: baseMat ? baseMat.clearcoatRoughness : 0.14,
-      envMapIntensity: 1.45
+      clearcoatRoughness: baseMat ? baseMat.clearcoatRoughness : 0.09
     });
-    const cCarbon = new THREE.MeshStandardMaterial({ color: 0x13161b, roughness: 0.38, metalness: 0.42 });
-    const cGlass = new THREE.MeshPhysicalMaterial({ color: 0x0c1017, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.82, clearcoat: 1.0 });
-    cHeroRearMat = new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xff1111, emissiveIntensity: 2.2 });
 
-    const hProf = new THREE.Shape();
-    hProf.moveTo(-2.22, 0.24);
-    hProf.quadraticCurveTo(-2.12, 0.48, -1.78, 0.58);
-    hProf.quadraticCurveTo(-1.32, 0.69, -0.92, 0.75);
-    hProf.lineTo(0.18, 0.78);
-    hProf.quadraticCurveTo(1.12, 0.83, 1.85, 0.79);
-    hProf.lineTo(2.22, 0.64);
-    hProf.lineTo(2.26, 0.3);
-    hProf.lineTo(1.96, 0.2);
-    hProf.lineTo(-2.18, 0.2);
-    hProf.closePath();
+    const { root: glbRoot, nodesByName } = await loadGLBModel(THREE, CAR_GLB_URL, (matName) => cHeroMats.resolve(matName));
+    // Align car nose (-X in GLB) to face -Z (forward down the boulevard!)
+    glbRoot.rotation.y = -Math.PI / 2;
+    cHeroCar.add(glbRoot);
 
-    const hBodyGeo = new THREE.ExtrudeGeometry(hProf, { depth: 1.7, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.075, bevelSegments: 4 });
-    hBodyGeo.translate(0, 0, -0.85);
-    hBodyGeo.rotateY(-Math.PI / 2);
-    cHeroCar.add(new THREE.Mesh(hBodyGeo, cHeroPaintMat));
+    cRig = {
+      chassis: nodesByName.Valkyr_Chassis || null,
+      chassisBaseY: nodesByName.Valkyr_Chassis ? nodesByName.Valkyr_Chassis.position.y : 0,
+      wingLift: nodesByName.Wing_Lift_Pivot || null,
+      wingLiftBaseY: nodesByName.Wing_Lift_Pivot ? nodesByName.Wing_Lift_Pivot.position.y : 0.80,
+      wingBlade: nodesByName.Wing_Blade_Pivot || null,
+      wheelSteerFL: nodesByName.Wheel_FL_Steer || null,
+      wheelSteerFR: nodesByName.Wheel_FR_Steer || null,
+      wheelSpins: [
+        nodesByName.Wheel_FL_Spin,
+        nodesByName.Wheel_FR_Spin,
+        nodesByName.Wheel_RL_Spin,
+        nodesByName.Wheel_RR_Spin
+      ].filter(Boolean),
+      exhaustFlameL: nodesByName.Exhaust_Flame_L || null,
+      exhaustFlameR: nodesByName.Exhaust_Flame_R || null
+    };
+    if (cRig.exhaustFlameL) cRig.exhaustFlameL.visible = false;
+    if (cRig.exhaustFlameR) cRig.exhaustFlameR.visible = false;
 
-    const hCanopyShape = new THREE.Shape();
-    hCanopyShape.moveTo(-1.05, 0.73);
-    hCanopyShape.quadraticCurveTo(-0.55, 1.16, 0.08, 1.18);
-    hCanopyShape.quadraticCurveTo(0.68, 1.17, 1.38, 0.78);
-    hCanopyShape.lineTo(-1.05, 0.73);
-    const hCanopyGeo = new THREE.ExtrudeGeometry(hCanopyShape, { depth: 1.16, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.06, bevelSegments: 3 });
-    hCanopyGeo.translate(0, 0, -0.58);
-    hCanopyGeo.rotateY(-Math.PI / 2);
-    cHeroCar.add(new THREE.Mesh(hCanopyGeo, cGlass));
+    // Volumetric Matrix Laser headlight cones slicing forward through the night fog
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xd2e8ff,
+      transparent: true,
+      opacity: 0.11,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const beamGeo = new THREE.ConeGeometry(1.15, 11.5, 20, 1, true);
+    beamGeo.rotateX(-Math.PI / 2);
+    [-0.66, 0.66].forEach((bx) => {
+      const cone = new THREE.Mesh(beamGeo, beamMat);
+      cone.position.set(bx, 0.44, -7.8);
+      cHeroCar.add(cone);
+    });
 
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.04, 0.36), cCarbon);
-    wing.position.set(0, 1.07, 2.02);
-    wing.rotation.x = 0.22;
-    cHeroCar.add(wing);
-
-    const tlBar = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.055, 0.07), cHeroRearMat);
-    tlBar.position.set(0, 0.61, 2.27);
-    cHeroCar.add(tlBar);
-    cHeroBrakeGlow = new THREE.PointLight(0xff2222, 1.4, 9);
-    cHeroBrakeGlow.position.set(0, 0.65, 3.1);
-    cHeroCar.add(cHeroBrakeGlow);
-
-    const frontSpot = new THREE.PointLight(0xdcebff, 2.0, 18);
-    frontSpot.position.set(0, 0.85, -4.6);
+    const frontSpot = new THREE.PointLight(0xdcebff, 2.5, 22);
+    frontSpot.position.set(0, 0.85, -4.9);
     cHeroCar.add(frontSpot);
 
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.8 });
-    const rimM = new THREE.MeshStandardMaterial({ color: 0x454d59, metalness: 0.88, roughness: 0.24 });
-    [
-      { x: -0.94, y: 0.35, z: -1.36, w: 0.27 },
-      { x: 0.94, y: 0.35, z: -1.36, w: 0.27 },
-      { x: -0.97, y: 0.38, z: 1.38, w: 0.32 },
-      { x: 0.97, y: 0.38, z: 1.38, w: 0.32 }
-    ].forEach((wp) => {
-      const wg = new THREE.Group();
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(wp.y, wp.y, wp.w, 24), wheelMat);
-      tire.rotation.z = Math.PI / 2;
-      wg.add(tire);
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(wp.y * 0.69, wp.y * 0.69, wp.w + 0.015, 18), rimM);
-      rim.rotation.z = Math.PI / 2;
-      wg.add(rim);
-      wg.position.set(wp.x, wp.y, wp.z);
-      cHeroCar.add(wg);
-      cHeroWheels.push(wg);
-    });
+    cHeroBrakeGlow = new THREE.PointLight(0xff2222, 1.5, 10);
+    cHeroBrakeGlow.position.set(0, 0.65, 3.15);
+    cHeroCar.add(cHeroBrakeGlow);
+
+    cExhaustFlash = new THREE.PointLight(0x6bb4ff, 0.0, 6.5);
+    cExhaustFlash.position.set(0, 0.46, 2.95);
+    cHeroCar.add(cExhaustFlash);
+
     cinemaScene.add(cHeroCar);
 
+    // Upgraded multi-part sculpted traffic vehicles
     const lanes = [-4.5, -1.5, 1.5, 4.5];
     const trafficColors = [0x9da5b0, 0x3b414b, 0x626b78, 0x252b34, 0x7b838e, 0x2b3647];
-    const tHeadMat = new THREE.MeshBasicMaterial({ color: 0xfff5db });
-    const tTailMat = new THREE.MeshBasicMaterial({ color: 0xff2b2b });
+    const sharedTrafficMats = {
+      glass: new THREE.MeshPhysicalMaterial({ color: 0x0b1018, roughness: 0.08, metalness: 0.2, clearcoat: 1.0 }),
+      tire: new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.85 }),
+      head: new THREE.MeshBasicMaterial({ color: 0xfff5db }),
+      tail: new THREE.MeshBasicMaterial({ color: 0xff2b2b })
+    };
     for (let i = 0; i < 8; i += 1) {
-      const tg = new THREE.Group();
-      const isSuv = i % 3 === 0;
-      const bodyH = isSuv ? 0.92 : 0.62;
-      const len = isSuv ? 4.35 : 4.15;
-      const tBody = new THREE.Mesh(
-        new THREE.BoxGeometry(1.78, bodyH, len),
-        new THREE.MeshStandardMaterial({ color: trafficColors[i % trafficColors.length], roughness: 0.34, metalness: 0.55 })
-      );
-      tBody.position.y = bodyH / 2 + 0.28;
-      tg.add(tBody);
-      [-0.64, 0.64].forEach((tx) => {
-        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.06), tTailMat);
-        tl.position.set(tx, 0.58, len / 2 + 0.02);
-        tg.add(tl);
-        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.06), tHeadMat);
-        hl.position.set(tx, 0.54, -len / 2 - 0.02);
-        tg.add(hl);
-      });
+      const tg = buildTrafficVehicle(THREE, trafficColors[i % trafficColors.length], i % 3 === 0, sharedTrafficMats);
       const lane = lanes[i % lanes.length];
       tg.position.set(lane, 0, -28 - i * 21);
       tg.userData = { lane, speed: 14 + (i % 4) * 2.2, passed: false };
@@ -310,9 +351,9 @@ export function initCinemaDrive() {
       cTraffic.push(tg);
     }
 
-    const streakMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.22 });
-    for (let i = 0; i < 20; i += 1) {
-      const s = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, 4.4), streakMat);
+    const streakMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.24 });
+    for (let i = 0; i < 24; i += 1) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, 4.8), streakMat);
       s.position.set((Math.random() - 0.5) * 16, 0.7 + Math.random() * 5.8, -Math.random() * 88);
       cinemaScene.add(s);
       cStreaks.push(s);
@@ -324,6 +365,9 @@ export function initCinemaDrive() {
       lanes,
       speed: 58,
       targetSpeed: 64,
+      prevGear: 4,
+      backfireTimer: 0.0,
+      brakeHeat: 0.0,
       camIdx: 0,
       camTimer: 0,
       storyIdx: 0,
@@ -360,6 +404,7 @@ export function initCinemaDrive() {
 
   function stepCinema(dt) {
     const s = cState;
+    const nowSec = performance.now() * 0.001;
     s.camTimer += dt;
     s.storyTimer += dt;
 
@@ -418,7 +463,7 @@ export function initCinemaDrive() {
         if (bestLane !== s.targetX) {
           s.targetX = bestLane;
           s.laneCooldown = 0.55;
-        } else if (minDistAhead < 18) {
+        } else if (minDistAhead < 19) {
           s.braking = true;
         }
       }
@@ -428,24 +473,80 @@ export function initCinemaDrive() {
     s.heroX += (s.targetX - s.heroX) * Math.min(1, dt * 3.8);
     const latVel = (s.heroX - prevX) / Math.max(0.001, dt);
 
-    const cruiseTarget = 69 + Math.sin(performance.now() * 0.00065) * 9;
+    const cruiseTarget = 71 + Math.sin(nowSec * 0.65) * 10;
+    const prevSpeed = s.speed;
     s.targetSpeed = s.braking ? Math.max(26, threatCar.userData.speed + 6) : cruiseTarget;
     s.speed += (s.targetSpeed - s.speed) * Math.min(1, dt * (s.braking ? 3.8 : 1.35));
+    const accel = (s.speed - prevSpeed) / Math.max(0.001, dt);
 
-    cHeroRearMat.emissiveIntensity = s.braking ? 5.2 : 2.1;
-    cHeroBrakeGlow.intensity = s.braking ? 3.4 : 1.35;
+    const kmh = Math.round(s.speed * 3.6);
+    const gear = kmh < 95 ? 2 : kmh < 135 ? 3 : kmh < 175 ? 4 : kmh < 215 ? 5 : kmh < 255 ? 6 : 7;
+    if (gear !== s.prevGear) {
+      // Trigger DCT gear-shift exhaust backfire flash!
+      s.backfireTimer = 0.34;
+      s.prevGear = gear;
+    }
+    if (s.backfireTimer > 0) {
+      s.backfireTimer = Math.max(0, s.backfireTimer - dt);
+    }
 
+    // Dynamic OLED brake light flare & hot CCM rotor glow
+    cHeroMats.oledRed.emissiveIntensity = s.braking ? 6.4 : 2.8;
+    cHeroBrakeGlow.intensity = s.braking ? 4.2 : 1.45;
+    s.brakeHeat += ((s.braking ? 0.85 : 0.0) - s.brakeHeat) * Math.min(1, dt * (s.braking ? 5.0 : 1.4));
+    cHeroMats.rotorGlow.opacity = s.brakeHeat;
+
+    // Hero car roll, yaw, pitch dive/squat, front wheel steering & active air-brake wing!
     cHeroCar.position.x = s.heroX;
-    cHeroCar.rotation.z = Math.max(-0.085, Math.min(0.085, -latVel * 0.015));
+    cHeroCar.rotation.z = Math.max(-0.08, Math.min(0.08, -latVel * 0.015));
     cHeroCar.rotation.y = Math.max(-0.14, Math.min(0.14, -latVel * 0.025));
-    cHeroWheels.forEach((w) => { w.rotation.x -= dt * s.speed * 0.55; });
+
+    if (cRig) {
+      const pitchTarget = s.braking ? -0.022 : Math.max(-0.015, Math.min(0.018, accel * 0.0015));
+      if (cRig.chassis) {
+        cRig.chassis.rotation.z += (pitchTarget - cRig.chassis.rotation.z) * Math.min(1, dt * 6);
+        const speedDrop = -Math.min(0.045, (s.speed / 85) * 0.045);
+        cRig.chassis.position.y += (cRig.chassisBaseY + speedDrop - cRig.chassis.position.y) * Math.min(1, dt * 5);
+      }
+      // Front wheels steer into lane changes!
+      const steerAng = Math.max(-0.28, Math.min(0.28, -latVel * 0.055));
+      if (cRig.wheelSteerFL) cRig.wheelSteerFL.rotation.y = steerAng;
+      if (cRig.wheelSteerFR) cRig.wheelSteerFR.rotation.y = steerAng;
+
+      // Spin all 4 multi-spoke wheels at true linear road speed
+      cRig.wheelSpins.forEach((ws) => {
+        ws.rotation.z += dt * (s.speed / 0.36);
+      });
+
+      // Active Air-Brake Rear Wing!
+      const wingLift = s.braking ? 0.17 : (0.05 + Math.min(0.08, (s.speed / 85) * 0.08));
+      const wingAngle = s.braking ? -0.48 : (-0.12 - Math.min(0.16, (s.speed / 85) * 0.16));
+      if (cRig.wingLift) {
+        cRig.wingLift.position.y += (cRig.wingLiftBaseY + wingLift - cRig.wingLift.position.y) * Math.min(1, dt * 7);
+      }
+      if (cRig.wingBlade) {
+        cRig.wingBlade.rotation.z += (wingAngle - cRig.wingBlade.rotation.z) * Math.min(1, dt * 8);
+      }
+
+      // Twin titanium exhaust backfire flames!
+      const flameIntensity = s.backfireTimer > 0
+        ? Math.sin((s.backfireTimer / 0.34) * Math.PI) * (0.7 + 0.3 * Math.sin(nowSec * 110))
+        : 0;
+      cHeroMats.exhaustFlame.opacity = flameIntensity * 0.92;
+      cExhaustFlash.intensity = flameIntensity * 5.2;
+      [cRig.exhaustFlameL, cRig.exhaustFlameR].forEach((fl) => {
+        if (!fl) return;
+        fl.visible = flameIntensity > 0.05;
+        if (fl.visible) fl.scale.set(0.55 + flameIntensity * 1.15, 0.8 + flameIntensity * 0.45, 0.8 + flameIntensity * 0.45);
+      });
+    }
 
     const dz = s.speed * dt;
     cRoadLines.forEach((m) => { m.position.z += dz; if (m.position.z > 16) m.position.z -= 152; });
     cLamps.forEach((l) => { l.position.z += dz; if (l.position.z > 16) l.position.z -= 150; });
     cBuildings.forEach((b) => { b.position.z += dz; if (b.position.z > 20) b.position.z -= 165; });
     cStreaks.forEach((st) => {
-      st.position.z += dz * 1.5;
+      st.position.z += dz * 1.65;
       if (st.position.z > 14) {
         st.position.z = -65 - Math.random() * 25;
         st.position.x = (Math.random() - 0.5) * 16;
@@ -457,6 +558,8 @@ export function initCinemaDrive() {
       if (!tc.userData.passed && tc.position.z > 2.2) {
         tc.userData.passed = true;
         s.overtakes += 1;
+        // Brief celebratory exhaust pop after clean overtake!
+        if (s.backfireTimer <= 0) s.backfireTimer = 0.22;
       }
       if (tc.position.z > 22) {
         const lane = s.lanes[Math.floor(Math.random() * s.lanes.length)];
@@ -467,21 +570,32 @@ export function initCinemaDrive() {
       }
     });
 
+    // Dynamic speed-reactive FOV & subtle high-speed camera energy
+    const targetFov = 46 + Math.min(11, Math.max(0, (kmh - 140) * 0.065));
+    if (Math.abs(cinemaCamera.fov - targetFov) > 0.05) {
+      cinemaCamera.fov += (targetFov - cinemaCamera.fov) * Math.min(1, dt * 3.5);
+      cinemaCamera.updateProjectionMatrix();
+    }
+
     const shot = CINEMA_CAM_SHOTS[s.camIdx];
     const desiredPos = shot.pos(s.heroX);
     const desiredLook = shot.look(s.heroX);
-    const camDamp = 1 - Math.exp(-2.2 * dt);
+    const camDamp = 1 - Math.exp(-2.4 * dt);
     s.curCamPos.x += (desiredPos[0] - s.curCamPos.x) * camDamp;
     s.curCamPos.y += (desiredPos[1] - s.curCamPos.y) * camDamp;
     s.curCamPos.z += (desiredPos[2] - s.curCamPos.z) * camDamp;
     s.curCamLook.x += (desiredLook[0] - s.curCamLook.x) * camDamp;
     s.curCamLook.y += (desiredLook[1] - s.curCamLook.y) * camDamp;
     s.curCamLook.z += (desiredLook[2] - s.curCamLook.z) * camDamp;
-    cinemaCamera.position.copy(s.curCamPos);
+
+    const shake = Math.max(0, (kmh - 210) / 140) * 0.018;
+    cinemaCamera.position.set(
+      s.curCamPos.x + Math.sin(nowSec * 37) * shake,
+      s.curCamPos.y + Math.cos(nowSec * 43) * shake * 0.6,
+      s.curCamPos.z
+    );
     cinemaCamera.lookAt(s.curCamLook);
 
-    const kmh = Math.round(s.speed * 3.6);
-    const gear = kmh < 95 ? 2 : kmh < 135 ? 3 : kmh < 175 ? 4 : kmh < 215 ? 5 : kmh < 255 ? 6 : 7;
     const rpm = Math.round(4800 + ((kmh % 42) / 42) * 3800);
     const gLat = Math.abs(latVel * 0.16).toFixed(1);
     document.getElementById('cinemaSpeed').textContent = kmh;
@@ -498,7 +612,7 @@ export function initCinemaDrive() {
     const loader = document.getElementById('cinemaLoader');
     document.body.classList.add('modal-open');
     if (loader) {
-      setLoaderState(15, 'Priprema noćnog bulevara…');
+      setLoaderState(18, 'Priprema noćnog bulevara i 3D modela…');
       loader.classList.add('open');
     }
 
@@ -514,10 +628,10 @@ export function initCinemaDrive() {
     }
 
     setTimeout(() => {
-      setLoaderState(55, 'Učitavanje osvetljenja i refleksija…');
-      requestAnimationFrame(() => {
+      setLoaderState(55, 'Učitavanje 3D hiperautomobila i osvetljenja…');
+      requestAnimationFrame(async () => {
         try {
-          buildCinemaScene();
+          await buildCinemaScene();
           syncCinemaPaint();
           resizeCinema();
         } catch (_) {
@@ -550,7 +664,7 @@ export function initCinemaDrive() {
           cinemaRafId = requestAnimationFrame(loop);
         }, 160);
       });
-    }, 50);
+    }, 45);
   }
 
   function closeCinema() {
