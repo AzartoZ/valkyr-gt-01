@@ -210,7 +210,12 @@ function initSimulatorAndReviews() {
 
   ['studioRevBtn', 'chRevBtn'].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('click', playStudioRev);
+    if (el) {
+      el.addEventListener('click', () => {
+        playStudioRev();
+        if (studio3DContext.triggerRevFX) studio3DContext.triggerRevFX();
+      });
+    }
   });
 
   const studioTrackNextBtn = document.getElementById('studioTrackNextBtn');
