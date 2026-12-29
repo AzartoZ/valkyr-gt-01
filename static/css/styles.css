@@ -499,10 +499,14 @@ button, input, select, textarea {
   stroke: currentColor;
 }
 
-/* Ergonomic Two-Row Responsive 3D Studio Dock (Fixes Bottom Clipping Bug!) */
+.drag-hint-mobile {
+  display: none;
+}
+
+/* Ergonomic Two-Row Responsive 3D Studio Dock */
 .studio-dock {
   position: absolute;
-  bottom: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 35;
@@ -510,7 +514,7 @@ button, input, select, textarea {
   flex-direction: column;
   gap: 6px;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--line-strong);
@@ -518,6 +522,58 @@ button, input, select, textarea {
   box-shadow: 0 16px 38px rgba(18, 22, 30, 0.13);
   width: max-content;
   max-width: calc(100vw - 24px);
+}
+
+.dock-mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dock-mobile-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-bronze-text);
+  padding-left: 4px;
+}
+
+.dock-mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-kreni-desktop {
+  min-height: 36px;
+  padding: 6px 14px;
+}
+
+.dock-kreni-mini {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.68rem;
+}
+
+.dock-inquiry-link {
+  font-weight: 600;
+  color: var(--accent-bronze-text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dock-controls-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-dock.is-collapsed .dock-controls-wrap {
+  display: none;
 }
 
 .dock-row {
@@ -1293,48 +1349,476 @@ textarea.form-control {
 .legal-card p, .legal-card li { font-size: 0.96rem; color: var(--ink-secondary); margin-bottom: 10px; }
 .legal-card ul { padding-left: 20px; }
 
-/* Responsive Breakpoints */
+.cinema-vol-slider {
+  width: 74px;
+  accent-color: #D8B792;
+  cursor: pointer;
+}
+
+.cinema-btn-close {
+  border-color: rgba(224, 62, 62, 0.55);
+}
+
+/* Responsive Breakpoints — True Mobile-First Polish */
 @media (max-width: 1120px) {
   .nav-links { display: none; }
   .hamburger-btn { display: inline-flex; }
 }
 
 @media (max-width: 960px) {
-  .hero-stats-mini { display: none; }
+  /* Dedicated unobstructed interactive 3D showroom above chapters on mobile/tablet! */
+  .sticky-stage {
+    position: relative;
+    top: auto;
+    height: 82svh;
+    height: 82dvh;
+    min-height: 510px;
+    max-height: 760px;
+  }
+
+  .hero-hud {
+    top: calc(var(--topbar-height) + 10px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .hero-hud.dimmed {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-stats-mini {
+    display: flex;
+    gap: 16px;
+    text-align: left;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+  }
+
+  .mini-stat-val { font-size: 0.92rem; }
+  .mini-stat-lbl { font-size: 0.6rem; letter-spacing: 0.08em; }
+
+  .drag-hint {
+    bottom: auto;
+    top: calc(var(--topbar-height) + 148px);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--line);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .drag-hint-desktop { display: none; }
+  .drag-hint-mobile { display: inline; }
+
+  /* Clean scrollable chapters BELOW the 3D stage (never blocking the 3D car!) */
+  .scroll-chapters {
+    pointer-events: auto;
+    background: linear-gradient(180deg, #E2E6EC 0%, #ECEFF3 100%);
+    border-top: 1px solid var(--line);
+    padding: 16px 0 28px;
+  }
+
+  .chapter-step.intro-spacer {
+    display: none;
+  }
+
+  .chapter-step, .chapter-step.is-right {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    min-height: auto;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .chapter-card, .chapter-side-stack {
+    max-width: 100%;
+    width: 100%;
+    opacity: 1;
+    transform: none;
+  }
+
+  .chapter-card {
+    padding: 20px;
+  }
+
+  .spec-pin, .callout-layer { display: none !important; }
+
   .gallery-grid, .sim-grid, .reviews-grid, .eng-grid, .inquiry-grid, .specs-category-row, .specs-cat-items {
     grid-template-columns: 1fr;
   }
-  .specs-cat-name { border-right: none; border-bottom: 1px solid var(--line); }
-  .telemetry-grid, .kpi-ribbon-inner { grid-template-columns: repeat(2, 1fr); }
-  .chapter-step, .chapter-step.is-right {
-    flex-direction: column;
-    justify-content: center;
-    min-height: auto;
-    padding-top: 28px;
-    padding-bottom: 28px;
+
+  .specs-cat-name {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 20px;
   }
-  .chapter-card, .chapter-side-stack { max-width: 100%; width: 100%; opacity: 1; transform: none; }
-  .spec-pin, .callout-layer, .drag-hint { display: none !important; }
+
+  .specs-cat-items {
+    padding: 12px 20px;
+    gap: 4px;
+  }
+
+  .telemetry-grid, .kpi-ribbon-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-ribbon-inner > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Compact, swipeable mobile Studio Dock (never wraps into 4-5 rows!) */
+  .studio-dock {
+    width: calc(100vw - 20px);
+    max-width: 640px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 8px 10px;
+    gap: 7px;
+    border-radius: 16px;
+  }
+
+  .dock-mobile-bar {
+    display: flex;
+  }
+
+  .dock-kreni-desktop {
+    display: none;
+  }
+
+  .dock-row-scroll {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .dock-row-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dock-row-scroll > * {
+    flex-shrink: 0;
+  }
+
+  .swatch-dot {
+    width: 28px;
+    height: 28px;
+  }
+
+  .color-picker-wrap {
+    width: 28px;
+    height: 28px;
+  }
+
+  .dock-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 0.76rem;
+    background: rgba(22, 25, 31, 0.045);
+  }
 }
 
 @media (max-width: 640px) {
-  .telemetry-grid, .form-row-2, .sim-metrics { grid-template-columns: 1fr; }
-  .detail-specs-inline { grid-template-columns: repeat(2, 1fr); }
-  .nav-actions .nav-pill { display: none; }
-  .studio-dock {
-    bottom: 10px;
-    padding: 8px;
-    gap: 5px;
+  :root {
+    --topbar-height: 60px;
   }
-  .dock-btn {
-    min-height: 38px;
-    padding: 6px 10px;
-    font-size: 0.73rem;
+
+  .topbar {
+    padding: 0 14px;
   }
+
+  .brand-name {
+    font-size: 1.08rem;
+    letter-spacing: 0.16em;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .nav-actions .nav-pill {
+    display: none;
+  }
+
+  .btn-kreni {
+    min-height: 40px;
+    padding: 7px 14px;
+    font-size: 0.7rem;
+  }
+
+  .mobile-drawer {
+    max-height: calc(100dvh - var(--topbar-height));
+    overflow-y: auto;
+    padding: 12px 14px 20px;
+  }
+
+  .sticky-stage {
+    height: 86svh;
+    height: 86dvh;
+    min-height: 500px;
+    max-height: 700px;
+  }
+
+  .hero-hud {
+    left: 14px;
+    right: 14px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 3px;
+  }
+
+  .hero-title {
+    font-size: clamp(1.65rem, 7.6vw, 2.25rem);
+    letter-spacing: 0.09em;
+  }
+
+  .hero-subtitle {
+    font-size: 0.96rem;
+    margin-top: 3px;
+  }
+
+  .hero-stats-mini {
+    gap: 14px;
+    padding: 5px 10px;
+  }
+
+  .drag-hint {
+    top: calc(var(--topbar-height) + 142px);
+  }
+
+  .section-head {
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .section-desc {
+    font-size: 1.02rem;
+  }
+
+  .detail-body {
+    padding: 18px;
+  }
+
+  .detail-specs-inline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .inline-spec-val { font-size: 0.78rem; }
+  .inline-spec-lbl { font-size: 0.62rem; }
+
+  /* Full-width 3-column Drive Mode switcher on mobile */
+  .mode-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .mode-btn {
+    padding: 8px 6px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .telemetry-grid, .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .tel-card {
+    padding: 18px;
+  }
+
+  .spec-row-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 9px 0;
+  }
+
+  .spec-v {
+    text-align: left;
+    font-size: 0.86rem;
+  }
+
+  .sim-panel {
+    padding: 20px 18px;
+  }
+
+  .sim-speed-readout {
+    font-size: 1.65rem;
+  }
+
+  .sim-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sim-metric-box {
+    padding: 10px 8px;
+  }
+
+  .sim-m-val { font-size: 0.9rem; }
+  .sim-m-lbl { font-size: 0.6rem; }
+
+  .review-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .review-filters::-webkit-scrollbar { display: none; }
+  .rev-filter-btn { flex-shrink: 0; }
+
+  .config-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* 16px inputs prevent iOS Safari auto-zoom on focus! */
+  .form-control {
+    font-size: 16px;
+  }
+
+  .lightbox {
+    padding: 12px;
+  }
+
+  .lightbox-caption {
+    padding: 16px 18px;
+  }
+
+  /* Clean, non-overlapping Mobile Night Drive Cinema HUD */
+  .cinema-overlay {
+    height: 100dvh;
+  }
+
+  .cinema-bar-top, .cinema-bar-bottom {
+    display: none;
+  }
+
+  .cinema-hud-top {
+    top: max(10px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .cinema-badge {
+    justify-content: center;
+    padding: 6px 12px;
+    font-size: 0.64rem;
+  }
+
+  .cinema-controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .cinema-controls::-webkit-scrollbar { display: none; }
+
+  .cinema-btn {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.64rem;
+  }
+
+  .cinema-vol-slider {
+    display: none;
+  }
+
   .cinema-telemetry {
-    bottom: 215px;
-    left: 16px;
-    right: auto;
+    top: calc(max(10px, env(safe-area-inset-top)) + 86px);
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+    padding: 9px 12px;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .cinema-speed-val {
+    font-size: 1.55rem;
+  }
+
+  .cinema-mini-grid {
+    grid-template-columns: repeat(4, auto);
+    gap: 4px 10px;
+    padding-left: 12px;
+  }
+
+  .cinema-stat-v { font-size: 0.78rem; }
+  .cinema-stat-k { font-size: 0.56rem; }
+
+  .cinema-rpm-bar {
+    grid-column: span 4;
+    width: 100%;
+  }
+
+  .cinema-story-card {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 12px 14px;
+  }
+
+  .cinema-story-title {
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+
+  .cinema-story-text {
+    font-size: 0.76rem;
+    line-height: 1.38;
+    margin-bottom: 8px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 390px) {
+  .detail-specs-inline {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-stats-mini {
+    gap: 10px;
+  }
+  .cinema-mini-grid {
+    grid-template-columns: repeat(2, auto);
+  }
+  .cinema-rpm-bar {
+    grid-column: span 2;
   }
 }
 

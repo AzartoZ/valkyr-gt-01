@@ -137,42 +137,52 @@
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"></path><path d="M8 9l-3 3 3 3"></path><path d="M16 9l3 3-3 3"></path>
           </svg>
-          Prevucite za 360° rotaciju · Skrolujte za tehnička poglavlja
+          <span class="drag-hint-desktop">Prevucite za 360° rotaciju · Skrolujte za tehnička poglavlja</span>
+          <span class="drag-hint-mobile">Prevucite za 360° · Dva prsta za zum</span>
         </div>
 
-        <!-- Redesigned Two-Row Ergonomic 3D Studio Dock (Never Clipped!) -->
-        <div class="studio-dock" role="toolbar" aria-label="Kontrole 3D modela i konfiguratora">
-          <div class="dock-row">
-            <button class="dock-btn active" data-cam="hero" type="button">Pregled</button>
-            <button class="dock-btn" data-cam="aero" type="button">Aero</button>
-            <button class="dock-btn" data-cam="engine" type="button">Motor</button>
-            <button class="dock-btn" data-cam="wheel" type="button">Točak</button>
-            <button class="dock-btn" data-cam="lights" type="button">Svetla</button>
-            <span class="dock-sep" aria-hidden="true"></span>
-            <button class="btn-kreni" id="dockCinemaBtn" type="button" style="min-height:36px;padding:6px 14px;">▶ Kreni</button>
-            <a href="#upit" class="dock-btn" style="font-weight:600;color:var(--accent-bronze-text);text-decoration:none;">Sačuvaj upit ↓</a>
-          </div>
-          <div class="dock-row">
-            <div class="swatch-group" role="group" aria-label="Izbor boje karoserije">
-              <button class="swatch-dot active" data-paint="#2e333c" style="background:#2e333c" title="Grafit tamno siva" aria-label="Grafit tamno siva" type="button"></button>
-              <button class="swatch-dot" data-paint="#5a6370" style="background:#5a6370" title="Titanijum srebrna" aria-label="Titanijum srebrna" type="button"></button>
-              <button class="swatch-dot" data-paint="#181b20" style="background:#181b20" title="Obsidijan crna" aria-label="Obsidijan crna" type="button"></button>
-              <button class="swatch-dot" data-paint="#1e3454" style="background:#1e3454" title="Ponoćno plava" aria-label="Ponoćno plava" type="button"></button>
-              <button class="swatch-dot" data-paint="#203d34" style="background:#203d34" title="Smaragdno zelena" aria-label="Smaragdno zelena" type="button"></button>
-              <button class="swatch-dot" data-paint="#5c1f29" style="background:#5c1f29" title="Bordo karbon" aria-label="Bordo karbon" type="button"></button>
-              <label class="color-picker-wrap" title="Izaberite proizvoljnu boju" for="customColorPicker">
-                <input type="color" id="customColorPicker" value="#2e333c" aria-label="Proizvoljna boja automobila" />
-              </label>
+        <!-- Mobile-Optimized Two-Row Swipeable 3D Studio Dock -->
+        <div class="studio-dock" id="studioDock" role="toolbar" aria-label="Kontrole 3D modela i konfiguratora">
+          <div class="dock-mobile-bar">
+            <span class="dock-mobile-label">3D Konfigurator</span>
+            <div class="dock-mobile-actions">
+              <button class="btn-kreni dock-kreni-mini" id="mobileCinemaBtn" type="button">▶ Kreni</button>
+              <button class="dock-btn dock-collapse-btn" id="dockCollapseBtn" type="button" aria-expanded="true" aria-controls="dockControlsWrap">Sakrij ▾</button>
             </div>
-            <button class="dock-btn" id="paintFinishBtn" type="button" title="Promenite završni lak">Metalik</button>
-            <span class="dock-sep" aria-hidden="true"></span>
-            <button class="dock-btn active" id="toggleLightsBtn" type="button">Svetla: ON</button>
-            <button class="dock-btn" id="toggleDoorsBtn" type="button">Vrata: ZATVORENA</button>
-            <button class="dock-btn" id="toggleWingBtn" type="button">Krilo: AUTO</button>
-            <button class="dock-btn" id="toggleAeroFlowBtn" type="button">Aero tok: OFF</button>
-            <button class="dock-btn active" id="toggleSpinBtn" type="button">Rotacija</button>
-            <button class="dock-btn" id="zoomInBtn" type="button" aria-label="Zumiraj prikaz">+</button>
-            <button class="dock-btn" id="zoomOutBtn" type="button" aria-label="Udalji prikaz">−</button>
+          </div>
+          <div class="dock-controls-wrap" id="dockControlsWrap">
+            <div class="dock-row dock-row-scroll">
+              <button class="dock-btn active" data-cam="hero" type="button">Pregled</button>
+              <button class="dock-btn" data-cam="aero" type="button">Aero</button>
+              <button class="dock-btn" data-cam="engine" type="button">Motor</button>
+              <button class="dock-btn" data-cam="wheel" type="button">Točak</button>
+              <button class="dock-btn" data-cam="lights" type="button">Svetla</button>
+              <span class="dock-sep" aria-hidden="true"></span>
+              <button class="btn-kreni dock-kreni-desktop" id="dockCinemaBtn" type="button">▶ Kreni</button>
+              <a href="#upit" class="dock-btn dock-inquiry-link">Sačuvaj upit ↓</a>
+            </div>
+            <div class="dock-row dock-row-scroll">
+              <div class="swatch-group" role="group" aria-label="Izbor boje karoserije">
+                <button class="swatch-dot active" data-paint="#2e333c" style="background:#2e333c" title="Grafit tamno siva" aria-label="Grafit tamno siva" type="button"></button>
+                <button class="swatch-dot" data-paint="#5a6370" style="background:#5a6370" title="Titanijum srebrna" aria-label="Titanijum srebrna" type="button"></button>
+                <button class="swatch-dot" data-paint="#181b20" style="background:#181b20" title="Obsidijan crna" aria-label="Obsidijan crna" type="button"></button>
+                <button class="swatch-dot" data-paint="#1e3454" style="background:#1e3454" title="Ponoćno plava" aria-label="Ponoćno plava" type="button"></button>
+                <button class="swatch-dot" data-paint="#203d34" style="background:#203d34" title="Smaragdno zelena" aria-label="Smaragdno zelena" type="button"></button>
+                <button class="swatch-dot" data-paint="#5c1f29" style="background:#5c1f29" title="Bordo karbon" aria-label="Bordo karbon" type="button"></button>
+                <label class="color-picker-wrap" title="Izaberite proizvoljnu boju" for="customColorPicker">
+                  <input type="color" id="customColorPicker" value="#2e333c" aria-label="Proizvoljna boja automobila" />
+                </label>
+              </div>
+              <button class="dock-btn" id="paintFinishBtn" type="button" title="Promenite završni lak">Metalik</button>
+              <span class="dock-sep" aria-hidden="true"></span>
+              <button class="dock-btn active" id="toggleLightsBtn" type="button">Svetla: ON</button>
+              <button class="dock-btn" id="toggleDoorsBtn" type="button">Vrata: ZATVORENA</button>
+              <button class="dock-btn" id="toggleWingBtn" type="button">Krilo: AUTO</button>
+              <button class="dock-btn" id="toggleAeroFlowBtn" type="button">Aero tok: OFF</button>
+              <button class="dock-btn active" id="toggleSpinBtn" type="button">Rotacija</button>
+              <button class="dock-btn" id="zoomInBtn" type="button" aria-label="Zumiraj prikaz">+</button>
+              <button class="dock-btn" id="zoomOutBtn" type="button" aria-label="Udalji prikaz">−</button>
+            </div>
           </div>
         </div>
       </div>
@@ -686,10 +696,10 @@
         <button class="cinema-btn" id="cinemaMusicBtn" type="button">Muzika: ON</button>
         <button class="cinema-btn" id="cinemaTrackBtn" type="button">♪ Nocturne</button>
         <label for="cinemaVolSlider" class="hp-field">Jačina zvuka</label>
-        <input type="range" id="cinemaVolSlider" min="0" max="1" step="0.05" value="0.72" aria-label="Jačina zvuka" style="width:74px; accent-color:#D8B792; cursor:pointer;" />
-        <button class="cinema-btn" id="cinemaNextCamBtn" type="button">Promeni kadar</button>
+        <input type="range" id="cinemaVolSlider" class="cinema-vol-slider" min="0" max="1" step="0.05" value="0.72" aria-label="Jačina zvuka" />
+        <button class="cinema-btn" id="cinemaNextCamBtn" type="button">Kadar ↻</button>
         <button class="cinema-btn" id="cinemaPauseBtn" type="button">Pauza</button>
-        <button class="cinema-btn" id="cinemaCloseBtn" type="button">× Zatvori</button>
+        <button class="cinema-btn cinema-btn-close" id="cinemaCloseBtn" type="button">× Zatvori</button>
       </div>
     </div>
 

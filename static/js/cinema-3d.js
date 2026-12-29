@@ -570,8 +570,10 @@ export function initCinemaDrive() {
       }
     });
 
-    // Dynamic speed-reactive FOV & subtle high-speed camera energy
-    const targetFov = 46 + Math.min(11, Math.max(0, (kmh - 140) * 0.065));
+    // Dynamic speed-reactive FOV (automatically widened on portrait phone screens!)
+    const isPortrait = cinemaCamera.aspect < 1.0;
+    const baseFov = isPortrait ? 64 : 46;
+    const targetFov = baseFov + Math.min(11, Math.max(0, (kmh - 140) * 0.065));
     if (Math.abs(cinemaCamera.fov - targetFov) > 0.05) {
       cinemaCamera.fov += (targetFov - cinemaCamera.fov) * Math.min(1, dt * 3.5);
       cinemaCamera.updateProjectionMatrix();
@@ -580,10 +582,11 @@ export function initCinemaDrive() {
     const shot = CINEMA_CAM_SHOTS[s.camIdx];
     const desiredPos = shot.pos(s.heroX);
     const desiredLook = shot.look(s.heroX);
+    const portraitZPad = isPortrait && s.camIdx === 0 ? 1.8 : 0.0;
     const camDamp = 1 - Math.exp(-2.4 * dt);
     s.curCamPos.x += (desiredPos[0] - s.curCamPos.x) * camDamp;
     s.curCamPos.y += (desiredPos[1] - s.curCamPos.y) * camDamp;
-    s.curCamPos.z += (desiredPos[2] - s.curCamPos.z) * camDamp;
+    s.curCamPos.z += (desiredPos[2] + portraitZPad - s.curCamPos.z) * camDamp;
     s.curCamLook.x += (desiredLook[0] - s.curCamLook.x) * camDamp;
     s.curCamLook.y += (desiredLook[1] - s.curCamLook.y) * camDamp;
     s.curCamLook.z += (desiredLook[2] - s.curCamLook.z) * camDamp;
@@ -680,7 +683,7 @@ export function initCinemaDrive() {
     }
   }
 
-  ['startCinemaBtn', 'dockCinemaBtn'].forEach((id) => {
+  ['startCinemaBtn', 'dockCinemaBtn', 'mobileCinemaBtn'].forEach((id) => {
     const btn = document.getElementById(id);
     if (btn) btn.addEventListener('click', () => openCinema(btn));
   });
