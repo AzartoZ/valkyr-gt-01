@@ -158,7 +158,8 @@ export function initStudio3D() {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const isSmallScreen = window.innerWidth <= 768;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -178,7 +179,7 @@ export function initStudio3D() {
   const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.62);
   keyLight.position.set(7.5, 11.5, 6.5);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.mapSize.set(isSmallScreen ? 1024 : 2048, isSmallScreen ? 1024 : 2048);
   keyLight.shadow.camera.near = 1;
   keyLight.shadow.camera.far = 28;
   const sBounds = 5.5;
@@ -341,7 +342,10 @@ export function initStudio3D() {
     dragging: false,
     lastX: 0,
     lastY: 0,
-    manualOverrideTimer: 0
+    manualOverrideTimer: 0,
+    aspectRadiusMult: 1.0,
+    portraitLookOffsetY: 0.0,
+    stageVisible: true
   };
   studio3DContext.state = state;
 
@@ -459,8 +463,18 @@ export function initStudio3D() {
     calloutSvg.innerHTML = svgMarkup;
   }
 
-  // Pointer orbit controls
+  // Pointer orbit + 2-finger pinch-to-zoom controls for mobile & desktop
+  const activePointers = new Map();
+  let lastPinchDist = 0;
+
+  function getPinchDistance() {
+    const pts = Array.from(activePointers.values());
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     state.dragging = true;
     state.lastX = e.clientX;
     state.lastY = e.clientY;
@@ -468,21 +482,66 @@ export function initStudio3D() {
     state.introTimer = 0;
     state.manualOverrideTimer = 6.0;
     if (spinBtn) spinBtn.classList.remove('active');
-    canvas.setPointerCapture(e.pointerId);
+    const hint = document.getElementById('dragHint');
+    if (hint) hint.style.opacity = '0';
+    if (activePointers.size === 2) {
+      lastPinchDist = getPinchDistance();
+    }
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size >= 2) {
+      const dist = getPinchDistance();
+      if (lastPinchDist > 0 && dist > 0) {
+        const delta = lastPinchDist - dist;
+        state.targetRadius = Math.max(3.1, Math.min(11.5, state.targetRadius + delta * 0.018));
+      }
+      lastPinchDist = dist;
+      state.manualOverrideTimer = 6.0;
+      return;
+    }
+
     if (!state.dragging) return;
     const dx = e.clientX - state.lastX;
     const dy = e.clientY - state.lastY;
     state.lastX = e.clientX;
     state.lastY = e.clientY;
-    state.targetYaw -= dx * 0.0085;
+    state.targetYaw -= dx * 0.009;
     state.targetPitch = Math.max(0.08, Math.min(1.08, state.targetPitch + dy * 0.0055));
     state.manualOverrideTimer = 6.0;
   });
 
-  window.addEventListener('pointerup', () => { state.dragging = false; });
+  function releasePointer(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) lastPinchDist = 0;
+    if (activePointers.size === 0) {
+      state.dragging = false;
+    } else if (activePointers.size === 1) {
+      const remaining = Array.from(activePointers.values())[0];
+      state.lastX = remaining.x;
+      state.lastY = remaining.y;
+    }
+  }
+  canvas.addEventListener('pointerup', releasePointer);
+  canvas.addEventListener('pointercancel', releasePointer);
+  window.addEventListener('pointerup', () => {
+    if (activePointers.size === 0) state.dragging = false;
+  });
+
+  // Mobile Studio Dock collapse / expand toggle
+  const studioDockEl = document.getElementById('studioDock');
+  const dockCollapseBtn = document.getElementById('dockCollapseBtn');
+  if (studioDockEl && dockCollapseBtn) {
+    dockCollapseBtn.addEventListener('click', () => {
+      const collapsed = studioDockEl.classList.toggle('is-collapsed');
+      dockCollapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      dockCollapseBtn.textContent = collapsed ? 'Kontrole ▴' : 'Sakrij ▾';
+    });
+  }
 
   document.querySelectorAll('[data-cam]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -614,6 +673,7 @@ export function initStudio3D() {
   const detaljiSec = document.getElementById('detalji');
 
   window.addEventListener('scroll', () => {
+    if (window.innerWidth <= 960) return;
     if (heroHud) heroHud.classList.toggle('dimmed', window.scrollY > 140);
     if (dragHint) dragHint.style.opacity = window.scrollY > 160 ? '0' : '0.88';
 
@@ -646,17 +706,37 @@ export function initStudio3D() {
     const stage = document.getElementById('stickyStage');
     const w = (stage && stage.clientWidth) || window.innerWidth;
     const h = (stage && stage.clientHeight) || window.innerHeight;
-    camera.aspect = w / h;
+    const aspect = w / Math.max(1, h);
+    camera.aspect = aspect;
+    // Dynamically widen FOV & pull camera back on portrait phone screens so full 4.6m hypercar never clips!
+    if (aspect < 1.0) {
+      camera.fov = Math.min(48, 35 + (1.0 - aspect) * 20);
+      state.aspectRadiusMult = Math.min(1.72, Math.max(1.05, 1.02 / Math.max(0.46, aspect)));
+      state.portraitLookOffsetY = 0.08;
+    } else {
+      camera.fov = 35;
+      state.aspectRadiusMult = 1.0;
+      state.portraitLookOffsetY = 0.0;
+    }
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
   window.addEventListener('resize', resizeRenderer);
   resizeRenderer();
 
+  // Pause Studio WebGL rendering when scrolled out of view on mobile to keep scrolling 60 FPS!
+  const stageEl = document.getElementById('stickyStage');
+  if (stageEl && 'IntersectionObserver' in window) {
+    const stageObs = new IntersectionObserver((entries) => {
+      state.stageVisible = entries[0] ? entries[0].isIntersecting : true;
+    }, { threshold: 0.02 });
+    stageObs.observe(stageEl);
+  }
+
   let lastTime = performance.now();
   function animate(now) {
     requestAnimationFrame(animate);
-    if (studio3DContext.pausedForCinema || document.hidden) {
+    if (studio3DContext.pausedForCinema || document.hidden || !state.stageVisible) {
       lastTime = now;
       return;
     }
@@ -681,12 +761,14 @@ export function initStudio3D() {
     state.radius += (state.targetRadius - state.radius) * damp;
     state.currentLook.lerp(state.targetLook, damp);
 
+    const effectiveRadius = state.radius * state.aspectRadiusMult;
+    const lookY = state.currentLook.y + state.portraitLookOffsetY;
     camera.position.set(
-      state.currentLook.x + Math.sin(state.yaw) * Math.cos(state.pitch) * state.radius,
-      state.currentLook.y + Math.sin(state.pitch) * state.radius,
-      state.currentLook.z + Math.cos(state.yaw) * Math.cos(state.pitch) * state.radius
+      state.currentLook.x + Math.sin(state.yaw) * Math.cos(state.pitch) * effectiveRadius,
+      lookY + Math.sin(state.pitch) * effectiveRadius,
+      state.currentLook.z + Math.cos(state.yaw) * Math.cos(state.pitch) * effectiveRadius
     );
-    camera.lookAt(state.currentLook);
+    camera.lookAt(state.currentLook.x, lookY, state.currentLook.z);
 
     // Matrix Laser + OLED sequential ignition welcome pulse & steady glow
     const introGlowBoost = state.introTimer > 0 ? Math.sin((1 - state.introTimer / 2.2) * Math.PI) * 2.8 : 0.0;

@@ -214,6 +214,9 @@ function initSimulatorAndReviews() {
       el.addEventListener('click', () => {
         playStudioRev();
         if (studio3DContext.triggerRevFX) studio3DContext.triggerRevFX();
+        if (id === 'chRevBtn' && window.innerWidth <= 960) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       });
     }
   });
@@ -240,6 +243,7 @@ function initSimulatorAndReviews() {
     chAeroWingBtn.addEventListener('click', () => {
       const wBtn = document.getElementById('toggleWingBtn');
       if (wBtn) wBtn.click();
+      if (window.innerWidth <= 960) window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
   const chLightsBtn = document.getElementById('chLightsBtn');
@@ -247,6 +251,7 @@ function initSimulatorAndReviews() {
     chLightsBtn.addEventListener('click', () => {
       const lBtn = document.getElementById('toggleLightsBtn');
       if (lBtn) lBtn.click();
+      if (window.innerWidth <= 960) window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
