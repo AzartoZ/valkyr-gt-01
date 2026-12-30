@@ -702,11 +702,16 @@ export function initStudio3D() {
     }
   }, { passive: true });
 
+  let lastStageW = 0;
+  let lastStageH = 0;
   function resizeRenderer() {
     const stage = document.getElementById('stickyStage');
-    const w = (stage && stage.clientWidth) || window.innerWidth;
-    const h = (stage && stage.clientHeight) || window.innerHeight;
-    const aspect = w / Math.max(1, h);
+    const rect = stage ? stage.getBoundingClientRect() : null;
+    const w = Math.max(1, Math.round((rect && rect.width) || window.innerWidth));
+    const h = Math.max(1, Math.round((rect && rect.height) || window.innerHeight));
+    lastStageW = w;
+    lastStageH = h;
+    const aspect = w / h;
     camera.aspect = aspect;
     // Dynamically widen FOV & pull camera back on portrait phone screens so full 4.6m hypercar never clips!
     if (aspect < 1.0) {
@@ -722,10 +727,13 @@ export function initStudio3D() {
     renderer.setSize(w, h, false);
   }
   window.addEventListener('resize', resizeRenderer);
+  const stageEl = document.getElementById('stickyStage');
+  if (stageEl && 'ResizeObserver' in window) {
+    new ResizeObserver(() => resizeRenderer()).observe(stageEl);
+  }
   resizeRenderer();
 
   // Pause Studio WebGL rendering when scrolled out of view on mobile to keep scrolling 60 FPS!
-  const stageEl = document.getElementById('stickyStage');
   if (stageEl && 'IntersectionObserver' in window) {
     const stageObs = new IntersectionObserver((entries) => {
       state.stageVisible = entries[0] ? entries[0].isIntersecting : true;
@@ -739,6 +747,13 @@ export function initStudio3D() {
     if (studio3DContext.pausedForCinema || document.hidden || !state.stageVisible) {
       lastTime = now;
       return;
+    }
+    if (stageEl) {
+      const cw = Math.round(stageEl.clientWidth);
+      const ch = Math.round(stageEl.clientHeight);
+      if (cw > 0 && ch > 0 && (cw !== lastStageW || ch !== lastStageH)) {
+        resizeRenderer();
+      }
     }
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;

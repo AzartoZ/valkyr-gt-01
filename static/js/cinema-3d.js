@@ -42,13 +42,26 @@ const CINEMA_STORIES = [
   }
 ];
 
-const CINEMA_CAM_SHOTS = [
-  { name: 'Kadar 01 · Potera pozadi', pos: (x) => [x * 0.55, 1.82, 6.1], look: (x) => [x * 0.85, 0.72, -16] },
-  { name: 'Kadar 02 · Bočni tracking', pos: (x) => [x + 4.8, 1.40, 0.8], look: (x) => [x, 0.66, -2.5] },
-  { name: 'Kadar 03 · Prednji 3/4 ugao', pos: (x) => [x * 0.6 - 3.6, 1.22, -5.7], look: (x) => [x, 0.62, 1.2] },
-  { name: 'Kadar 04 · Vazdušni dron kadar', pos: (x) => [x * 0.35 + 6.4, 7.4, 9.0], look: (x) => [x * 0.75, 0.5, -14] },
-  { name: 'Kadar 05 · Niski asfalt & točak', pos: (x) => [x - 2.35, 0.54, 2.95], look: (x) => [x + 0.15, 0.50, -8] }
+const CINEMA_CAM_SHOTS_DESKTOP = [
+  { name: 'Kadar 01 · Potera pozadi', pos: (x) => [x * 0.72, 1.82, 6.2], look: (x) => [x * 0.88, 0.72, -16] },
+  { name: 'Kadar 02 · Bočni tracking', pos: (x) => [x + 4.4, 1.40, 1.2], look: (x) => [x, 0.66, -2.2] },
+  { name: 'Kadar 03 · Prednji 3/4 ugao', pos: (x) => [x * 0.7 - 3.2, 1.22, -5.8], look: (x) => [x, 0.62, 1.2] },
+  { name: 'Kadar 04 · Vazdušni dron kadar', pos: (x) => [x * 0.55 + 4.2, 7.2, 9.2], look: (x) => [x * 0.8, 0.5, -14] },
+  { name: 'Kadar 05 · Niski asfalt & točak', pos: (x) => [x - 2.25, 0.56, 3.0], look: (x) => [x + 0.1, 0.52, -8] }
 ];
+
+// Dedicated portrait-centered camera choreography for phones (keeps car & boulevard 100% centered!)
+const CINEMA_CAM_SHOTS_PORTRAIT = [
+  { name: 'Kadar 01 · Potera pozadi', pos: (x) => [x, 2.05, 7.6], look: (x) => [x, 0.78, -18] },
+  { name: 'Kadar 02 · Zadnji 3/4 tracking', pos: (x) => [x + 1.45, 1.42, 6.3], look: (x) => [x, 0.68, -10] },
+  { name: 'Kadar 03 · Prednji susret', pos: (x) => [x - 1.35, 1.32, -6.5], look: (x) => [x, 0.66, 2.2] },
+  { name: 'Kadar 04 · Visoki dron kadar', pos: (x) => [x * 0.82, 8.2, 10.6], look: (x) => [x * 0.9, 0.52, -14] },
+  { name: 'Kadar 05 · Niski asfalt & točak', pos: (x) => [x - 1.25, 0.72, 4.6], look: (x) => [x, 0.58, -10] }
+];
+
+function getCinemaShots(camera) {
+  return camera && camera.aspect < 1.0 ? CINEMA_CAM_SHOTS_PORTRAIT : CINEMA_CAM_SHOTS_DESKTOP;
+}
 
 function buildTrafficVehicle(THREE, colorHex, isSuv, sharedMats) {
   const tg = new THREE.Group();
@@ -127,6 +140,8 @@ export function initCinemaDrive() {
   let cStreaks = [];
   let cState = null;
   let lastTriggerEl = null;
+  let lastCanvasW = 0;
+  let lastCanvasH = 0;
 
   function syncCinemaPaint() {
     if (!cinemaInited || !cHeroMats || !studio3DContext.bodyPaintMat) return;
@@ -194,12 +209,23 @@ export function initCinemaDrive() {
     road.position.set(0, 0, -65);
     cinemaScene.add(road);
 
-    // Side curbs
-    const curbMat = new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.6 });
-    [-7.55, 7.55].forEach((cx) => {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 240), curbMat);
-      curb.position.set(cx, 0.09, -65);
+    // Side curbs, illuminated sidewalks, and sleek reflective guardrails on BOTH sides (eliminates dark void!)
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x2a303b, roughness: 0.55, metalness: 0.25 });
+    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x1a1f28, roughness: 0.62, metalness: 0.18 });
+    const railGlowMat = new THREE.MeshBasicMaterial({ color: 0xd8b792, transparent: true, opacity: 0.45 });
+    [-1, 1].forEach((side) => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 240), curbMat);
+      curb.position.set(side * 7.62, 0.09, -65);
       cinemaScene.add(curb);
+
+      const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(10.0, 240), sidewalkMat);
+      sidewalk.rotation.x = -Math.PI / 2;
+      sidewalk.position.set(side * 12.6, 0.14, -65);
+      cinemaScene.add(sidewalk);
+
+      const railStrip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 240), railGlowMat);
+      railStrip.position.set(side * 7.72, 0.46, -65);
+      cinemaScene.add(railStrip);
     });
 
     const stripeMat = new THREE.MeshBasicMaterial({ color: 0xd0d7e2, transparent: true, opacity: 0.78 });
@@ -213,53 +239,55 @@ export function initCinemaDrive() {
       }
     });
 
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x1c2026, metalness: 0.75, roughness: 0.35 });
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe07a });
-    let realLampCount = 0;
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x222730, metalness: 0.75, roughness: 0.35 });
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe494 });
+    let lampRowIdx = 0;
     for (let z = 12; z > -148; z -= 16) {
-      [-7.65, 7.65].forEach((lx) => {
+      [-7.85, 7.85].forEach((lx, sideIdx) => {
         const g = new THREE.Group();
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 6.8, 10), poleMat);
         pole.position.y = 3.4;
         g.add(pole);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.08, 0.12), poleMat);
-        arm.position.set(lx < 0 ? 1.0 : -1.0, 6.72, 0);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.08, 0.12), poleMat);
+        arm.position.set(lx < 0 ? 1.05 : -1.05, 6.72, 0);
         g.add(arm);
-        const fixtureX = lx < 0 ? 1.85 : -1.85;
-        const lampBulb = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.06, 0.22), bulbMat);
+        const fixtureX = lx < 0 ? 1.95 : -1.95;
+        const lampBulb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.07, 0.24), bulbMat);
         lampBulb.position.set(fixtureX, 6.62, 0);
         g.add(lampBulb);
-        if (realLampCount < 6 && (Math.abs(z) % 32 === 12 || z === -4)) {
-          const pLight = new THREE.PointLight(0xffb838, 1.75, 24, 1.55);
-          pLight.position.set(fixtureX, 5.9, 0);
+        // Distribute 6 real warm streetlamp point lights evenly down the ENTIRE boulevard (alternating left/right!)
+        if (lampRowIdx < 6 && lampRowIdx % 2 === sideIdx) {
+          const pLight = new THREE.PointLight(0xffbe48, 2.0, 28, 1.45);
+          pLight.position.set(fixtureX, 5.8, 0);
           g.add(pLight);
-          realLampCount += 1;
         }
-        g.position.set(lx, 0.18, z);
+        g.position.set(lx, 0.16, z);
         cinemaScene.add(g);
         cLamps.push(g);
       });
+      lampRowIdx += 1;
     }
 
     const sharedBldgMats = [11, 29, 47, 73].map((seed) => new THREE.MeshStandardMaterial({
-      color: 0x202733,
+      color: 0x222a38,
       emissive: 0xffffff,
       emissiveMap: createNightBuildingTexture(seed),
-      emissiveIntensity: 0.78,
+      emissiveIntensity: 0.92,
       roughness: 0.35,
       metalness: 0.55
     }));
-    for (let z = 14; z > -156; z -= 11.5) {
+    for (let z = 14; z > -156; z -= 10.5) {
       [-1, 1].forEach((side) => {
-        const idx = Math.abs(z * 7 + side * 13);
+        const idx = Math.abs(Math.round(z * 7 + side * 13));
         const bw = 7.5 + (idx % 6);
         const bd = 7.5 + ((idx * 3) % 5);
-        const bh = 18 + ((idx * 5) % 38);
+        const bh = 20 + ((idx * 5) % 40);
         const bGroup = new THREE.Group();
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), sharedBldgMats[idx % sharedBldgMats.length]);
         mesh.position.y = bh / 2;
         bGroup.add(mesh);
-        bGroup.position.set(side * (14.2 + bw / 2 + ((idx % 4) * 1.1)), 0, z);
+        // Bring buildings right along the sidewalk edge so BOTH left and right frames are filled with lit skyline!
+        bGroup.position.set(side * (11.2 + bw / 2 + ((idx % 3) * 0.8)), 0, z);
         cinemaScene.add(bGroup);
         cBuildings.push(bGroup);
       });
@@ -360,8 +388,8 @@ export function initCinemaDrive() {
     }
 
     cState = {
-      heroX: 1.5,
-      targetX: 1.5,
+      heroX: -1.5,
+      targetX: -1.5,
       lanes,
       speed: 58,
       targetSpeed: 64,
@@ -375,21 +403,32 @@ export function initCinemaDrive() {
       overtakes: 0,
       laneCooldown: 0,
       braking: false,
-      curCamPos: new THREE.Vector3(1.5, 2.0, 6.4),
-      curCamLook: new THREE.Vector3(1.5, 0.7, -14)
+      curCamPos: new THREE.Vector3(-1.5, 2.0, 7.2),
+      curCamLook: new THREE.Vector3(-1.5, 0.75, -16)
     };
 
     cinemaInited = true;
     window.addEventListener('resize', resizeCinema);
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => {
+        if (cinemaRunning) resizeCinema();
+      });
+      ro.observe(cinemaOverlay);
+    }
     resizeCinema();
   }
 
   function resizeCinema() {
     if (!cinemaInited) return;
-    const w = cinemaOverlay.clientWidth || window.innerWidth;
-    const h = cinemaOverlay.clientHeight || window.innerHeight;
+    const rect = cinemaOverlay.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+    lastCanvasW = w;
+    lastCanvasH = h;
     cinemaCamera.aspect = w / h;
+    cinemaCamera.fov = w < h ? 62 : 48;
     cinemaCamera.updateProjectionMatrix();
+    cinemaRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     cinemaRenderer.setSize(w, h, false);
   }
 
@@ -408,10 +447,11 @@ export function initCinemaDrive() {
     s.camTimer += dt;
     s.storyTimer += dt;
 
+    const shots = getCinemaShots(cinemaCamera);
     if (s.camTimer > 5.8) {
       s.camTimer = 0;
-      s.camIdx = (s.camIdx + 1) % CINEMA_CAM_SHOTS.length;
-      document.getElementById('cinemaCamName').textContent = CINEMA_CAM_SHOTS[s.camIdx].name;
+      s.camIdx = (s.camIdx + 1) % shots.length;
+      document.getElementById('cinemaCamName').textContent = shots[s.camIdx].name;
     }
 
     const storyDur = 6.5;
@@ -572,21 +612,20 @@ export function initCinemaDrive() {
 
     // Dynamic speed-reactive FOV (automatically widened on portrait phone screens!)
     const isPortrait = cinemaCamera.aspect < 1.0;
-    const baseFov = isPortrait ? 64 : 46;
-    const targetFov = baseFov + Math.min(11, Math.max(0, (kmh - 140) * 0.065));
+    const baseFov = isPortrait ? 60 : 46;
+    const targetFov = baseFov + Math.min(10, Math.max(0, (kmh - 140) * 0.06));
     if (Math.abs(cinemaCamera.fov - targetFov) > 0.05) {
       cinemaCamera.fov += (targetFov - cinemaCamera.fov) * Math.min(1, dt * 3.5);
       cinemaCamera.updateProjectionMatrix();
     }
 
-    const shot = CINEMA_CAM_SHOTS[s.camIdx];
+    const shot = shots[s.camIdx % shots.length];
     const desiredPos = shot.pos(s.heroX);
     const desiredLook = shot.look(s.heroX);
-    const portraitZPad = isPortrait && s.camIdx === 0 ? 1.8 : 0.0;
-    const camDamp = 1 - Math.exp(-2.4 * dt);
+    const camDamp = 1 - Math.exp(-2.6 * dt);
     s.curCamPos.x += (desiredPos[0] - s.curCamPos.x) * camDamp;
     s.curCamPos.y += (desiredPos[1] - s.curCamPos.y) * camDamp;
-    s.curCamPos.z += (desiredPos[2] + portraitZPad - s.curCamPos.z) * camDamp;
+    s.curCamPos.z += (desiredPos[2] - s.curCamPos.z) * camDamp;
     s.curCamLook.x += (desiredLook[0] - s.curCamLook.x) * camDamp;
     s.curCamLook.y += (desiredLook[1] - s.curCamLook.y) * camDamp;
     s.curCamLook.z += (desiredLook[2] - s.curCamLook.z) * camDamp;
@@ -632,24 +671,37 @@ export function initCinemaDrive() {
 
     setTimeout(() => {
       setLoaderState(55, 'Učitavanje 3D hiperautomobila i osvetljenja…');
+      // Make overlay visible underneath the z-150 loader FIRST so getBoundingClientRect() returns true mobile pixels!
+      cinemaOverlay.classList.add('open');
       requestAnimationFrame(async () => {
         try {
           await buildCinemaScene();
           syncCinemaPaint();
           resizeCinema();
+          // Snap initial camera position cleanly to active shot so first frame is 100% centered!
+          if (cState) {
+            const initShot = getCinemaShots(cinemaCamera)[cState.camIdx];
+            const p0 = initShot.pos(cState.heroX);
+            const l0 = initShot.look(cState.heroX);
+            cState.curCamPos.set(p0[0], p0[1], p0[2]);
+            cState.curCamLook.set(l0[0], l0[1], l0[2]);
+            cinemaCamera.position.copy(cState.curCamPos);
+            cinemaCamera.lookAt(cState.curCamLook);
+          }
         } catch (_) {
           cinemaRunning = false;
           studio3DContext.pausedForCinema = false;
           cinemaAudio.inCinema = false;
+          cinemaOverlay.classList.remove('open');
           if (loader) loader.classList.remove('open');
           document.body.classList.remove('modal-open');
           return;
         }
         setLoaderState(100, 'Spremno');
-        cinemaOverlay.classList.add('open');
         cinemaRenderer.render(cinemaScene, cinemaCamera);
         setTimeout(() => {
           if (loader) loader.classList.remove('open');
+          resizeCinema();
           const closeBtn = document.getElementById('cinemaCloseBtn');
           if (closeBtn) closeBtn.focus();
           updateCinemaAudioLevels();
@@ -658,6 +710,12 @@ export function initCinemaDrive() {
           function loop(now) {
             if (!cinemaRunning) return;
             cinemaRafId = requestAnimationFrame(loop);
+            // Per-frame mobile viewport guard: guarantees canvas buffer ALWAYS matches full screen!
+            const cw = Math.round(cinemaOverlay.clientWidth);
+            const ch = Math.round(cinemaOverlay.clientHeight);
+            if (cw > 0 && ch > 0 && (cw !== lastCanvasW || ch !== lastCanvasH)) {
+              resizeCinema();
+            }
             const dt = Math.min(0.05, (now - prev) / 1000);
             prev = now;
             if (!cinemaPaused) stepCinema(dt);
@@ -726,9 +784,10 @@ export function initCinemaDrive() {
   if (nextCamBtn) {
     nextCamBtn.addEventListener('click', () => {
       if (!cState) return;
+      const shots = getCinemaShots(cinemaCamera);
       cState.camTimer = 0;
-      cState.camIdx = (cState.camIdx + 1) % CINEMA_CAM_SHOTS.length;
-      document.getElementById('cinemaCamName').textContent = CINEMA_CAM_SHOTS[cState.camIdx].name;
+      cState.camIdx = (cState.camIdx + 1) % shots.length;
+      document.getElementById('cinemaCamName').textContent = shots[cState.camIdx].name;
     });
   }
 
