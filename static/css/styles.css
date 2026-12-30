@@ -24,8 +24,10 @@ body {
   min-height: 100vh;
 }
 
+html.modal-open,
 body.modal-open {
   overflow: hidden;
+  max-width: 100%;
 }
 
 button, input, select, textarea {
@@ -570,6 +572,9 @@ button, input, select, textarea {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .studio-dock.is-collapsed .dock-controls-wrap {
@@ -1320,10 +1325,12 @@ textarea.form-control {
 .cinema-bar-top, .cinema-bar-bottom { position: absolute; left: 0; right: 0; height: clamp(24px, 4.5vh, 42px); background: rgba(16, 19, 24, 0.92); z-index: 124; pointer-events: none; }
 .cinema-bar-top { top: 0; }
 .cinema-bar-bottom { bottom: 0; }
-.cinema-hud-top { position: absolute; top: clamp(34px, 6vh, 56px); left: clamp(16px, 4vw, 48px); right: clamp(16px, 4vw, 48px); z-index: 128; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
-.cinema-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 15px; border-radius: var(--radius-pill); background: rgba(20, 24, 30, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); color: #F2F4F7; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; }
-.cinema-rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #E03E3E; }
-.cinema-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto; }
+.cinema-hud-top { position: absolute; top: clamp(34px, 6vh, 56px); left: clamp(16px, 4vw, 48px); right: clamp(16px, 4vw, 48px); z-index: 128; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; max-width: calc(100% - 20px); min-width: 0; }
+.cinema-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; }
+.cinema-close-mobile { display: none; pointer-events: auto; }
+.cinema-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--radius-pill); background: rgba(20, 24, 30, 0.84); border: 1px solid rgba(255, 255, 255, 0.16); color: #F2F4F7; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cinema-rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #E03E3E; flex-shrink: 0; }
+.cinema-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto; min-width: 0; max-width: 100%; }
 .cinema-btn { min-height: 40px; padding: 7px 13px; border-radius: var(--radius-pill); border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(20, 24, 30, 0.82); color: #F2F4F7; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 .cinema-btn:hover { background: var(--accent-bronze-text); }
 .cinema-story-card { position: absolute; left: clamp(16px, 4vw, 48px); bottom: clamp(38px, 7vh, 64px); z-index: 128; width: min(430px, calc(100vw - 32px)); padding: 18px 22px; border-radius: 16px; background: rgba(20, 24, 30, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.14); border-left: 3px solid var(--accent-bronze); color: #F2F4F7; }
@@ -1366,6 +1373,11 @@ textarea.form-control {
 }
 
 @media (max-width: 960px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
   /* Dedicated unobstructed interactive 3D showroom above chapters on mobile/tablet! */
   .sticky-stage {
     position: relative;
@@ -1473,18 +1485,21 @@ textarea.form-control {
     grid-column: 1 / -1;
   }
 
-  /* Compact, swipeable mobile Studio Dock (never wraps into 4-5 rows!) */
+  /* Compact, swipeable mobile Studio Dock (strictly bounded inside viewport!) */
   .studio-dock {
-    width: calc(100vw - 20px);
-    max-width: 640px;
+    width: calc(100% - 20px);
+    max-width: calc(100vw - 20px);
     bottom: max(10px, env(safe-area-inset-bottom));
     padding: 8px 10px;
     gap: 7px;
     border-radius: 16px;
+    overflow: hidden;
   }
 
   .dock-mobile-bar {
     display: flex;
+    width: 100%;
+    min-width: 0;
   }
 
   .dock-kreni-desktop {
@@ -1492,6 +1507,9 @@ textarea.form-control {
   }
 
   .dock-row-scroll {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
@@ -1680,6 +1698,8 @@ textarea.form-control {
 
   .review-filters {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -1708,9 +1728,14 @@ textarea.form-control {
     padding: 16px 18px;
   }
 
-  /* Clean, non-overlapping Mobile Night Drive Cinema HUD */
+  /* Clean, strictly viewport-locked Mobile Night Drive Cinema HUD (zero horizontal overflow!) */
   .cinema-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
     height: 100dvh;
+    overflow: hidden;
   }
 
   .cinema-bar-top, .cinema-bar-bottom {
@@ -1721,18 +1746,45 @@ textarea.form-control {
     top: max(10px, env(safe-area-inset-top));
     left: 10px;
     right: 10px;
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
     flex-direction: column;
     align-items: stretch;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .cinema-top-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
 
-  .cinema-badge {
+  .cinema-close-mobile {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    padding: 6px 12px;
-    font-size: 0.64rem;
+    flex-shrink: 0;
+  }
+
+  .cinema-close-desktop {
+    display: none;
+  }
+
+  .cinema-badge {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    padding: 6px 10px;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
   }
 
   .cinema-controls {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -1754,28 +1806,32 @@ textarea.form-control {
   }
 
   .cinema-telemetry {
-    top: calc(max(10px, env(safe-area-inset-top)) + 86px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 90px);
     bottom: auto;
     left: 10px;
     right: 10px;
-    padding: 9px 12px;
-    gap: 12px;
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    padding: 8px 12px;
+    gap: 10px;
     align-items: center;
     justify-content: space-between;
+    overflow: hidden;
   }
 
   .cinema-speed-val {
-    font-size: 1.55rem;
+    font-size: 1.5rem;
   }
 
   .cinema-mini-grid {
-    grid-template-columns: repeat(4, auto);
-    gap: 4px 10px;
-    padding-left: 12px;
+    grid-template-columns: repeat(4, minmax(0, auto));
+    gap: 4px 8px;
+    padding-left: 10px;
+    min-width: 0;
   }
 
-  .cinema-stat-v { font-size: 0.78rem; }
-  .cinema-stat-k { font-size: 0.56rem; }
+  .cinema-stat-v { font-size: 0.76rem; }
+  .cinema-stat-k { font-size: 0.54rem; }
 
   .cinema-rpm-bar {
     grid-column: span 4;
@@ -1785,9 +1841,11 @@ textarea.form-control {
   .cinema-story-card {
     left: 10px;
     right: 10px;
-    width: auto;
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
     bottom: max(12px, env(safe-area-inset-bottom));
     padding: 12px 14px;
+    overflow: hidden;
   }
 
   .cinema-story-title {

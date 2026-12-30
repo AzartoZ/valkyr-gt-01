@@ -65,52 +65,89 @@ function getCinemaShots(camera) {
 
 function buildTrafficVehicle(THREE, colorHex, isSuv, sharedMats) {
   const tg = new THREE.Group();
-  const bodyH = isSuv ? 0.80 : 0.54;
-  const cabH = isSuv ? 0.52 : 0.42;
-  const len = isSuv ? 4.45 : 4.25;
-  const w = isSuv ? 1.86 : 1.78;
+  const bodyH = isSuv ? 0.66 : 0.48;
+  const cabH = isSuv ? 0.48 : 0.36;
+  const len = isSuv ? 4.45 : 4.35;
+  const w = isSuv ? 1.88 : 1.80;
 
   const paintMat = new THREE.MeshStandardMaterial({
     color: colorHex,
-    roughness: 0.30,
-    metalness: 0.62
+    roughness: 0.28,
+    metalness: 0.65
   });
 
-  // Lower body
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(w, bodyH, len), paintMat);
-  lower.position.y = bodyH / 2 + 0.30;
-  tg.add(lower);
+  // Sculpted extruded side profile (sloped hood, windshield, roof, fastback tail)
+  const shape = new THREE.Shape();
+  const hl = len / 2;
+  const baseY = 0.28;
+  const hoodY = baseY + bodyH * (isSuv ? 0.88 : 0.82);
+  const beltY = baseY + bodyH;
+  const roofY = beltY + cabH;
+  shape.moveTo(-hl, baseY + 0.08);
+  shape.lineTo(-hl + 0.14, hoodY - 0.06);
+  shape.lineTo(-hl * 0.44, beltY);
+  shape.lineTo(-hl * (isSuv ? 0.18 : 0.12), roofY);
+  shape.lineTo(hl * (isSuv ? 0.66 : 0.44), roofY);
+  shape.lineTo(hl * (isSuv ? 0.92 : 0.86), beltY + 0.04);
+  shape.lineTo(hl, baseY + bodyH * 0.84);
+  shape.lineTo(hl - 0.08, baseY);
+  shape.lineTo(-hl + 0.10, baseY);
+  shape.closePath();
 
-  // Tapered upper greenhouse cabin
-  const cabLen = isSuv ? len * 0.62 : len * 0.48;
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.84, cabH, cabLen), sharedMats.glass);
-  cabin.position.set(0, bodyH + 0.30 + cabH * 0.44, isSuv ? 0.18 : 0.12);
-  tg.add(cabin);
+  const bodyGeo = new THREE.ExtrudeGeometry(shape, {
+    depth: w - 0.12,
+    bevelEnabled: true,
+    bevelThickness: 0.06,
+    bevelSize: 0.05,
+    bevelSegments: 2
+  });
+  bodyGeo.center();
+  // ExtrudeGeometry builds in X-Y with depth along Z; rotateY(-90deg) maps x -> +z so nose (-hl) faces -Z!
+  bodyGeo.rotateY(-Math.PI / 2);
+  const bodyMesh = new THREE.Mesh(bodyGeo, paintMat);
+  bodyMesh.position.y = baseY + (roofY - baseY) / 2;
+  tg.add(bodyMesh);
 
-  // Roof cap
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 0.80, 0.06, cabLen * 0.88), paintMat);
-  roof.position.set(0, bodyH + 0.30 + cabH * 0.90, isSuv ? 0.18 : 0.12);
-  tg.add(roof);
+  // Dark tinted wraparound greenhouse glass band
+  const cabLen = isSuv ? len * 0.56 : len * 0.45;
+  const glassBand = new THREE.Mesh(new THREE.BoxGeometry(w * 0.86, cabH * 0.72, cabLen), sharedMats.glass);
+  glassBand.position.set(0, beltY + cabH * 0.40, isSuv ? 0.22 : 0.16);
+  tg.add(glassBand);
 
-  // 4 wheels
-  const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 16);
+  // Lower dark rocker skirts & rear diffuser bumper
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, 0.16, 0.14), sharedMats.trim);
+  bumper.position.set(0, baseY + 0.06, hl - 0.01);
+  tg.add(bumper);
+  const frontGrille = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, 0.16, 0.08), sharedMats.trim);
+  frontGrille.position.set(0, baseY + 0.18, -hl - 0.01);
+  tg.add(frontGrille);
+
+  // 4 wheels with dark tires + metallic alloy rims
+  const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 18);
   wheelGeo.rotateZ(Math.PI / 2);
-  [[-w / 2 + 0.04, -len * 0.31], [w / 2 - 0.04, -len * 0.31], [-w / 2 + 0.04, len * 0.31], [w / 2 - 0.04, len * 0.31]].forEach(([wx, wz]) => {
+  const rimGeo = new THREE.CylinderGeometry(0.20, 0.20, 0.235, 12);
+  rimGeo.rotateZ(Math.PI / 2);
+  [[-w / 2 + 0.05, -len * 0.31], [w / 2 - 0.05, -len * 0.31], [-w / 2 + 0.05, len * 0.31], [w / 2 - 0.05, len * 0.31]].forEach(([wx, wz]) => {
     const wh = new THREE.Mesh(wheelGeo, sharedMats.tire);
     wh.position.set(wx, 0.32, wz);
     tg.add(wh);
+    const rim = new THREE.Mesh(rimGeo, sharedMats.rim);
+    rim.position.set(wx, 0.32, wz);
+    tg.add(rim);
   });
 
-  // Tail lights + subtle bar & headlights
-  const tlBar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.82, 0.07, 0.05), sharedMats.tail);
-  tlBar.position.set(0, bodyH * 0.62 + 0.30, len / 2 + 0.02);
-  tg.add(tlBar);
-
-  [-w * 0.34, w * 0.34].forEach((tx) => {
-    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.05), sharedMats.head);
-    hl.position.set(tx, bodyH * 0.56 + 0.30, -len / 2 - 0.02);
-    tg.add(hl);
+  // Crisp twin LED taillights + subtle center bridge & front headlights
+  [-w * 0.33, w * 0.33].forEach((tx) => {
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.06), sharedMats.tail);
+    tl.position.set(tx, baseY + bodyH * 0.64, hl + 0.02);
+    tg.add(tl);
+    const hlMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.06), sharedMats.head);
+    hlMesh.position.set(tx, baseY + bodyH * 0.54, -hl - 0.02);
+    tg.add(hlMesh);
   });
+  const tlStrip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.64, 0.03, 0.05), sharedMats.tail);
+  tlStrip.position.set(0, baseY + bodyH * 0.64, hl + 0.015);
+  tg.add(tlStrip);
 
   return tg;
 }
@@ -367,6 +404,8 @@ export function initCinemaDrive() {
     const sharedTrafficMats = {
       glass: new THREE.MeshPhysicalMaterial({ color: 0x0b1018, roughness: 0.08, metalness: 0.2, clearcoat: 1.0 }),
       tire: new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.85 }),
+      rim: new THREE.MeshStandardMaterial({ color: 0x7b8390, roughness: 0.25, metalness: 0.88 }),
+      trim: new THREE.MeshStandardMaterial({ color: 0x14171d, roughness: 0.62, metalness: 0.25 }),
       head: new THREE.MeshBasicMaterial({ color: 0xfff5db }),
       tail: new THREE.MeshBasicMaterial({ color: 0xff2b2b })
     };
@@ -652,6 +691,11 @@ export function initCinemaDrive() {
   function openCinema(triggerEl) {
     lastTriggerEl = triggerEl || document.activeElement;
     const loader = document.getElementById('cinemaLoader');
+    // Reset any stray horizontal scroll before locking the fullscreen overlay on mobile
+    document.documentElement.scrollLeft = 0;
+    document.body.scrollLeft = 0;
+    if (window.scrollX !== 0) window.scrollTo(0, window.scrollY);
+    document.documentElement.classList.add('modal-open');
     document.body.classList.add('modal-open');
     if (loader) {
       setLoaderState(18, 'Priprema noćnog bulevara i 3D modela…');
@@ -694,6 +738,7 @@ export function initCinemaDrive() {
           cinemaAudio.inCinema = false;
           cinemaOverlay.classList.remove('open');
           if (loader) loader.classList.remove('open');
+          document.documentElement.classList.remove('modal-open');
           document.body.classList.remove('modal-open');
           return;
         }
@@ -701,9 +746,18 @@ export function initCinemaDrive() {
         cinemaRenderer.render(cinemaScene, cinemaCamera);
         setTimeout(() => {
           if (loader) loader.classList.remove('open');
+          document.documentElement.scrollLeft = 0;
+          document.body.scrollLeft = 0;
+          cinemaOverlay.scrollLeft = 0;
+          const ctrlBar = cinemaOverlay.querySelector('.cinema-controls');
+          if (ctrlBar) ctrlBar.scrollLeft = 0;
           resizeCinema();
-          const closeBtn = document.getElementById('cinemaCloseBtn');
-          if (closeBtn) closeBtn.focus();
+          const closeMobileBtn = document.getElementById('cinemaCloseMobileBtn');
+          const closeDesktopBtn = document.getElementById('cinemaCloseBtn');
+          const activeClose = (window.innerWidth <= 640 && closeMobileBtn) ? closeMobileBtn : closeDesktopBtn;
+          if (activeClose) {
+            try { activeClose.focus({ preventScroll: true }); } catch (_) { activeClose.focus(); }
+          }
           updateCinemaAudioLevels();
           if (cinemaAudio.triggerStep) cinemaAudio.triggerStep();
           let prev = performance.now();
@@ -734,10 +788,13 @@ export function initCinemaDrive() {
     cinemaAudio.inCinema = false;
     if (cinemaRafId) cancelAnimationFrame(cinemaRafId);
     cinemaOverlay.classList.remove('open');
+    document.documentElement.classList.remove('modal-open');
     document.body.classList.remove('modal-open');
+    document.documentElement.scrollLeft = 0;
+    document.body.scrollLeft = 0;
     updateCinemaAudioLevels();
     if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-      lastTriggerEl.focus();
+      try { lastTriggerEl.focus({ preventScroll: true }); } catch (_) { lastTriggerEl.focus(); }
     }
   }
 
@@ -746,8 +803,10 @@ export function initCinemaDrive() {
     if (btn) btn.addEventListener('click', () => openCinema(btn));
   });
 
-  const closeBtn = document.getElementById('cinemaCloseBtn');
-  if (closeBtn) closeBtn.addEventListener('click', closeCinema);
+  ['cinemaCloseBtn', 'cinemaCloseMobileBtn'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', closeCinema);
+  });
 
   const pauseBtn = document.getElementById('cinemaPauseBtn');
   if (pauseBtn) {
